@@ -15,3 +15,4 @@ class Company(Base):
     updated_at = Column(DateTime, nullable=False, default=func.now(), onupdate=func.now())
 
     projects = relationship("Project", back_populates="company")
+    users = relationship("User", back_populates="company")

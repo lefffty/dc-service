@@ -8,3 +8,11 @@ class ProjectConsts:
 
 class RoleConsts:
     NAME_LENGTH = 50
+
+
+class UserConsts:
+    FIRST_NAME_LENGTH = 50
+    MIDDLE_NAME_LENGTH = 50
+    LAST_NAME_LENGTH = 50
+    EMAIL_LENGTH = 100
+    PASSWORD_LENGTH = 100

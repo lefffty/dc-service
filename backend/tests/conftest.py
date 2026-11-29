@@ -1,10 +1,17 @@
 import pytest_asyncio
-from sqlalchemy import NullPool
 
+from sqlalchemy import NullPool
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 from app.models import Base
 from app.core import get_settings
+
+from tests.factories import (
+    UserFactory,
+    ProjectFactory,
+    CompanyFactory,
+    RoleFactory
+)
 
 
 @pytest_asyncio.fixture(scope="session", loop_scope="session")
@@ -27,3 +34,9 @@ async def db_session(db_engine):
     )
     async with async_session_factory() as session:
         yield session
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def set_session(db_session):
+    for factory in (CompanyFactory, RoleFactory, ProjectFactory, UserFactory):
+        factory._meta.sqlalchemy_session = db_session
