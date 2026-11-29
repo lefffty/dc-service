@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     host: str
     port: int
     database_name: str
+    test_database_name: str
 
     model_config = SettingsConfigDict(
         env_file=".env", env_prefix="APP_", env_file_encoding="utf-8", extra="ignore"
@@ -24,6 +25,17 @@ class Settings(BaseSettings):
             self.host,
             self.port,
             self.database_name,
+        )
+
+    @property
+    def test_db_uri(self):
+        return "{}://{}:{}@{}:{}/{}".format(
+            self.driver_name,
+            self.username,
+            self.password,
+            self.host,
+            self.port,
+            self.test_database_name,
         )
 
 

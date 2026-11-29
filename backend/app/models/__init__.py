@@ -1,8 +1,10 @@
 __all__ = [
     "base",
-    "company"
+    "company",
+    "project"
 ]
 
 from .company import Company
+from .project import Project
 from .base import Base
 
