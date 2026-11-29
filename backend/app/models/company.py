@@ -2,12 +2,13 @@ from sqlalchemy import Column, DateTime, String, func
 from sqlalchemy.types import Integer
 
 from app.models.base import Base
+from app.core.constants import CompanyConsts
 
 
 class Company(Base):
     __tablename__ = "company"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    name = Column(String, nullable=False)
+    name = Column(String(CompanyConsts.NAME_LENGTH), nullable=False)
     created_at = Column(DateTime, nullable=False, default=func.now())
     updated_at = Column(DateTime, nullable=False, onupdate=func.now())
