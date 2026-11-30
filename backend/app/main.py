@@ -1,8 +1,15 @@
+import logging
 from contextlib import asynccontextmanager
+from time import perf_counter
+from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 
+from app.core.logging_config import request_id_var, setup_logger
 from app.db.init import init_db
+
+setup_logger()
+logger = logging.getLogger()
 
 
 @asynccontextmanager
@@ -12,6 +19,30 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.middleware("http")
+async def add_request_id_middlware(request: Request, call_next):
+    request_id = uuid4().hex
+    token = request_id_var.set(request_id)
+    started_at = perf_counter()
+
+    try:
+        logger.info(
+            "Starting to execute query: %s, %s", request.url.path, request.method
+        )
+        response: Response = await call_next(request)
+    except Exception:
+        duration_ms = perf_counter() - started_at
+        logger.info("Request was failed with unhandled exception: %.1f", duration_ms)
+        raise
+    else:
+        duration_ms = perf_counter() - started_at
+        response.headers["X-Request-ID"] = request_id
+        logger.info("Request was finished: %s, %.1f", response.status_code, duration_ms)
+        return response
+    finally:
+        request_id_var.reset(token)
 
 
 @app.get("/")
