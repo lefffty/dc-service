@@ -10,6 +10,7 @@ __all__ = [
     "linguistic_evaluation",
     "project_criterion_evaluation",
     "alternative_criterion",
+    "project_alternative",
 ]
 
 from .company import Company
@@ -22,4 +23,5 @@ from .calculation_result import CalculationResult
 from .linguistic_evaluation import LinguisticEvaluation
 from .project_criterion_evaluation import ProjectCriterionEvaluation
 from .alternative_criterion import AlternativeCriterion
+from .project_alternative import ProjectAlternative
 from .base import Base

@@ -6,6 +6,8 @@ from app.models import Project
 from tests.factories import (
     CompanyFactory,
     ProjectFactory,
+    AlternativeFactory,
+    ProjectAlternativeFactory,
     CalculationResultFactory,
     ProjectCriterionEvaluationFactory,
     AlternativeCriterionFactory,
@@ -93,3 +95,26 @@ async def test_project_has_alternative_criteria(db_session):
     fetched_project = result.scalar_one()
 
     assert len(fetched_project.alternative_criteria) == 2
+
+
+async def test_relationship_between_project_and_alternatives(db_session):
+    project = ProjectFactory()
+    alternative = AlternativeFactory()
+    pa = ProjectAlternativeFactory(project=project, alternative=alternative)
+
+    db_session.add_all([project, alternative, pa])
+    await db_session.flush()
+    project_id = project.id
+    alt_id = alternative.id
+    await db_session.commit()
+
+    stmt = (
+        select(Project)
+        .where(Project.id == project_id)
+        .options(selectinload(Project.alternatives))
+    )
+    result = await db_session.execute(stmt)
+    fetched_project = result.scalar_one()
+
+    assert len(fetched_project.alternatives) == 1
+    assert fetched_project.alternatives[0].id == alt_id

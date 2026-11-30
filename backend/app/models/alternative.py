@@ -20,3 +20,13 @@ class Alternative(Base):
 
     calculation_results = relationship("CalculationResult", back_populates="alternative")
     alternative_criteria = relationship("AlternativeCriterion", back_populates="alternative")
+    projects = relationship(
+        "Project",
+        secondary="project_alternative",
+        back_populates="alternatives",
+        viewonly=True,
+    )
+    project_alternatives = relationship(
+        "ProjectAlternative",
+        back_populates="alternative"
+    )

@@ -4,7 +4,9 @@ from sqlalchemy.orm import selectinload
 from app.models import Alternative
 
 from tests.factories import (
+    ProjectFactory,
     AlternativeFactory,
+    ProjectAlternativeFactory,
     CalculationResultFactory,
 )
 
@@ -29,3 +31,26 @@ async def test_relationship_between_alternative_and_calculation_results(db_sessi
 
     assert len(calc_results) == 1
     assert [calc_res.id for calc_res in calc_results] == [calc_res_id]
+
+
+async def test_relationship_between_alternative_and_projects(db_session):
+    project = ProjectFactory()
+    alternative = AlternativeFactory()
+    pa = ProjectAlternativeFactory(project=project, alternative=alternative)
+
+    db_session.add_all([project, alternative, pa])
+    await db_session.flush()
+    project_id = project.id
+    alt_id = alternative.id
+    await db_session.commit()
+
+    stmt = (
+        select(Alternative)
+        .where(Alternative.id == alt_id)
+        .options(selectinload(Alternative.projects))
+    )
+    result = await db_session.execute(stmt)
+    fetched_alt = result.scalar_one()
+
+    assert len(fetched_alt.projects) == 1
+    assert fetched_alt.projects[0].id == project_id
