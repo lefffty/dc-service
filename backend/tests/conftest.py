@@ -6,17 +6,14 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sess
 from app.models import Base
 from app.core import get_settings
 
-from tests.factories import (
-    UserFactory,
-    ProjectFactory,
-    CompanyFactory,
-    RoleFactory
-)
+from tests.factories import UserFactory, ProjectFactory, CompanyFactory, RoleFactory
 
 
 @pytest_asyncio.fixture(scope="session", loop_scope="session")
 async def db_engine():
-    engine = create_async_engine(get_settings().test_db_uri, poolclass=NullPool, echo=True)
+    engine = create_async_engine(
+        get_settings().test_db_uri, poolclass=NullPool, echo=True
+    )
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield engine

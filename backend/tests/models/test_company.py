@@ -15,7 +15,11 @@ async def test_relationship_between_company_and_project(db_session, set_session)
     company_id = company.id
     await db_session.commit()
 
-    stmt = select(Company).where(Company.id == company_id).options(selectinload(Company.projects))
+    stmt = (
+        select(Company)
+        .where(Company.id == company_id)
+        .options(selectinload(Company.projects))
+    )
     result = await db_session.execute(stmt)
 
     projects = list(result.scalar_one().projects)
@@ -36,7 +40,11 @@ async def test_relationship_between_company_and_user(db_session, set_session):
     user_id2 = user2.id
     await db_session.commit()
 
-    stmt = select(Company).where(Company.id == company_id).options(selectinload(Company.users))
+    stmt = (
+        select(Company)
+        .where(Company.id == company_id)
+        .options(selectinload(Company.users))
+    )
     result = await db_session.execute(stmt)
 
     users = list(result.scalar_one().users)

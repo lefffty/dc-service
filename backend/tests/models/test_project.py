@@ -13,7 +13,11 @@ async def test_relationship_between_project_and_company(db_session):
     await db_session.flush()
     await db_session.commit()
 
-    stmt = select(Project).where(Project.id == project.id).options(selectinload(Project.company))
+    stmt = (
+        select(Project)
+        .where(Project.id == project.id)
+        .options(selectinload(Project.company))
+    )
     result = await db_session.execute(stmt)
 
     assert result.scalar().company.name == "Test name"

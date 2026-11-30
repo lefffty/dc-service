@@ -26,3 +26,13 @@ dev = [
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+
+
+[tool.black]
+target-version = ["py314"]
+extend-exclude = """
+(
+    ^/migrations/
+    | constants.py
+)
+"""
