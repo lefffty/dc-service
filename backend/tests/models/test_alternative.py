@@ -3,7 +3,10 @@ from sqlalchemy.orm import selectinload
 
 from app.models import Alternative
 
-from tests.factories import AlternativeFactory, CalculationResultFactory
+from tests.factories import (
+    AlternativeFactory,
+    CalculationResultFactory,
+)
 
 
 async def test_relationship_between_alternative_and_calculation_results(db_session):

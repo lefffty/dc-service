@@ -8,6 +8,7 @@ __all__ = [
     "calculation_result",
     "linguistic_evaluation",
     "project_criterion_evaluation",
+    "alternative_criterion",
 ]
 
 from .user import UserFactory
@@ -19,3 +20,4 @@ from .alternative import AlternativeFactory
 from .calculation_result import CalculationResultFactory
 from .linguistic_evaluation import LinguisticEvaluationFactory
 from .project_criterion_evaluation import ProjectCriterionEvaluationFactory
+from .alternative_criterion import AlternativeCriterionFactory

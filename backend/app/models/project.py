@@ -21,3 +21,8 @@ class Project(Base):
         back_populates="project",
         cascade="all, delete-orphan"
     )
+    alternative_criteria = relationship(
+        "AlternativeCriterion",
+        back_populates="project",
+        cascade="all, delete-orphan"
+    )

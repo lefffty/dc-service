@@ -8,6 +8,7 @@ from tests.factories import (
     ProjectFactory,
     CalculationResultFactory,
     ProjectCriterionEvaluationFactory,
+    AlternativeCriterionFactory,
 )
 
 
@@ -71,3 +72,24 @@ async def test_relationship_between_project_and_pce(db_session):
     evaluations = list(results.scalar_one().criterion_evaluations)
 
     assert len(evaluations) == 2
+
+
+async def test_project_has_alternative_criteria(db_session):
+    project = ProjectFactory()
+    ac1 = AlternativeCriterionFactory(project=project)
+    ac2 = AlternativeCriterionFactory(project=project)
+
+    db_session.add_all([project, ac1, ac2])
+    await db_session.flush()
+    project_id = project.id
+    await db_session.commit()
+
+    stmt = (
+        select(Project)
+        .where(Project.id == project_id)
+        .options(selectinload(Project.alternative_criteria))
+    )
+    result = await db_session.execute(stmt)
+    fetched_project = result.scalar_one()
+
+    assert len(fetched_project.alternative_criteria) == 2

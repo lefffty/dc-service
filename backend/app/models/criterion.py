@@ -26,4 +26,8 @@ class Criterion(Base):
         "ProjectCriterionEvaluation",
         back_populates="criterion"
     )
+    alternative_criteria = relationship(
+        "AlternativeCriterion",
+        back_populates="criterion",
+    )
 

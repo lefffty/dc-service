@@ -11,12 +11,13 @@ async def test_relationship_between_calculation_result_and_project(db_session):
     calc_res = CalculationResultFactory(project=project)
     db_session.add_all([project, calc_res])
     await db_session.flush()
+    calc_res_id = calc_res.id
     proj_id = project.id
     await db_session.commit()
 
     stmt = (
         select(CalculationResult)
-        .where(CalculationResult.id == proj_id)
+        .where(CalculationResult.id == calc_res_id)
         .options(selectinload(CalculationResult.project))
     )
     result = await db_session.execute(stmt)

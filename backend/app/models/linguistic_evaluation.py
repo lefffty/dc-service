@@ -20,6 +20,10 @@ class LinguisticEvaluation(Base):
         "ProjectCriterionEvaluation",
         back_populates="evaluation"
     )
+    alternative_criteria = relationship(
+        "AlternativeCriterion",
+        back_populates="evaluation",
+    )
 
     __table_args__ = (
         CheckConstraint(

@@ -19,3 +19,4 @@ class Alternative(Base):
     updated_at =    Column(DateTime, default=func.now(), onupdate=func.now(), comment="Дата и время последнего обновления данных")
 
     calculation_results = relationship("CalculationResult", back_populates="alternative")
+    alternative_criteria = relationship("AlternativeCriterion", back_populates="alternative")
