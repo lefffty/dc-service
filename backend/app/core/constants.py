@@ -27,3 +27,7 @@ class AlternativeConsts:
 
 class CriterionConsts:
     NAME_LENGTH = 100
+
+
+class LinguisticEvaluationConsts:
+    NAME_LENGTH = 100
