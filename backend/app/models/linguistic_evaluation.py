@@ -1,4 +1,5 @@
 from sqlalchemy import Integer, String, Float, Column, DateTime, func, CheckConstraint
+from sqlalchemy.orm import relationship
 
 from app.models.base import Base
 from app.core.constants import LinguisticEvaluationConsts
@@ -14,6 +15,11 @@ class LinguisticEvaluation(Base):
     upper_value =   Column(Float, nullable=False, comment="Верхняя граница оценки")
     created_at =    Column(DateTime, default=func.now(), comment="Дата создания записи")
     updated_at =    Column(DateTime, onupdate=func.now(), comment="Дата последнего обновления записи")
+
+    criterion_evaluations = relationship(
+        "ProjectCriterionEvaluation",
+        back_populates="evaluation"
+    )
 
     __table_args__ = (
         CheckConstraint(

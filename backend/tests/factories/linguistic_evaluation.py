@@ -9,8 +9,8 @@ class LinguisticEvaluationFactory(SQLAlchemyModelFactory):
         model = LinguisticEvaluation
 
     name = Faker("name")
-    lower_value = Faker("pyfloat")
-    median_value = Faker("pyfloat")
-    upper_value = Faker("pyfloat")
+    lower_value = 1.0
+    median_value = 2.0
+    upper_value = 3.0
     created_at = Faker("date_time")
-    updated_at = None
+    updated_at = Faker("date_time")

@@ -14,6 +14,8 @@ from tests.factories import (
     AlternativeFactory,
     CalculationResultFactory,
     CriterionFactory,
+    LinguisticEvaluationFactory,
+    ProjectCriterionEvaluationFactory,
 )
 
 
@@ -51,5 +53,7 @@ async def set_session(db_session):
         AlternativeFactory,
         CriterionFactory,
         CalculationResultFactory,
+        LinguisticEvaluationFactory,
+        ProjectCriterionEvaluationFactory,
     ):
         factory._meta.sqlalchemy_session = db_session

@@ -1,4 +1,5 @@
 from sqlalchemy import Column, String, Text, DateTime, Integer, Enum, func
+from sqlalchemy.orm import relationship
 
 import enum
 
@@ -20,3 +21,9 @@ class Criterion(Base):
     type =          Column(Enum(CriterionType), default=CriterionType.COST, nullable=False, comment="Тип критерия")
     created_at =    Column(DateTime, default=func.now(), comment="Дата и время создания")
     updated_at =    Column(DateTime, onupdate=func.now(), comment="Дата и время последнего обновления")
+
+    criterion_evaluations = relationship(
+        "ProjectCriterionEvaluation",
+        back_populates="criterion"
+    )
+

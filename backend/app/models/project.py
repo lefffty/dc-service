@@ -16,3 +16,8 @@ class Project(Base):
 
     company = relationship("Company", back_populates="projects")
     calculation_results = relationship("CalculationResult", back_populates="project")
+    criterion_evaluations = relationship(
+        "ProjectCriterionEvaluation",
+        back_populates="project",
+        cascade="all, delete-orphan"
+    )

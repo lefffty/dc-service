@@ -3,7 +3,12 @@ from sqlalchemy import select
 
 from app.models import Project
 
-from tests.factories import CompanyFactory, ProjectFactory, CalculationResultFactory
+from tests.factories import (
+    CompanyFactory,
+    ProjectFactory,
+    CalculationResultFactory,
+    ProjectCriterionEvaluationFactory,
+)
 
 
 async def test_relationship_between_project_and_company(db_session):
@@ -45,3 +50,24 @@ async def test_relationship_between_project_and_calculation_results(db_session):
 
     assert len(alt_s) == 2
     assert [alt.id for alt in alt_s] == [alt1_id, alt2_id]
+
+
+async def test_relationship_between_project_and_pce(db_session):
+    project = ProjectFactory()
+    pce1 = ProjectCriterionEvaluationFactory(project=project)
+    pce2 = ProjectCriterionEvaluationFactory(project=project)
+    db_session.add_all([project, pce1, pce2])
+    await db_session.flush()
+    project_id = project.id
+    await db_session.commit()
+
+    stmt = (
+        select(Project)
+        .where(Project.id == project_id)
+        .options(selectinload(Project.criterion_evaluations))
+    )
+    results = await db_session.execute(stmt)
+
+    evaluations = list(results.scalar_one().criterion_evaluations)
+
+    assert len(evaluations) == 2

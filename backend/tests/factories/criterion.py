@@ -12,4 +12,4 @@ class CriterionFactory(SQLAlchemyModelFactory):
     description = Faker("sentence")
     type = CriterionType.COST
     created_at = Faker("date_time")
-    updated_at = None
+    updated_at = Faker("date_time")
