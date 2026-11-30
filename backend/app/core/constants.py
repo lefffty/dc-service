@@ -23,3 +23,7 @@ class AlternativeConsts:
     CITY_LENGTH =       100
     REGION_LENGTH =     100
     ADDRESS_LENGTH =    100
+
+
+class CriterionConsts:
+    NAME_LENGTH = 100
