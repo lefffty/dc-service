@@ -7,11 +7,10 @@ Create Date: 2026-11-29 15:19:27.013247
 """
 from typing import Sequence, Union
 
-from app.core.constants import CompanyConsts
-
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
+from app.core.constants import CompanyConsts
 
 # revision identifiers, used by Alembic.
 revision: str = '0a82b798b550'

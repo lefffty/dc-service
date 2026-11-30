@@ -1,8 +1,7 @@
-from factory.alchemy import SQLAlchemyModelFactory
 from factory import Faker, SubFactory
+from factory.alchemy import SQLAlchemyModelFactory
 
 from app.models import Project
-
 from tests.factories.company import CompanyFactory
 
 

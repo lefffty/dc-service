@@ -2,13 +2,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.models import AlternativeCriterion
-
 from tests.factories import (
+    AlternativeCriterionFactory,
     AlternativeFactory,
     CriterionFactory,
     LinguisticEvaluationFactory,
     ProjectFactory,
-    AlternativeCriterionFactory,
 )
 
 

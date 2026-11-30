@@ -1,9 +1,8 @@
-from factory.alchemy import SQLAlchemyModelFactory
 from factory import SubFactory
+from factory.alchemy import SQLAlchemyModelFactory
 
 from app.models import ProjectAlternative
-
-from tests.factories import ProjectFactory, AlternativeFactory
+from tests.factories import AlternativeFactory, ProjectFactory
 
 
 class ProjectAlternativeFactory(SQLAlchemyModelFactory):

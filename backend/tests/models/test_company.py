@@ -1,9 +1,8 @@
-from sqlalchemy.orm import selectinload
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.models import Company
-
-from tests.factories import UserFactory, CompanyFactory, ProjectFactory
+from tests.factories import CompanyFactory, ProjectFactory, UserFactory
 
 
 async def test_relationship_between_company_and_project(db_session, set_session):

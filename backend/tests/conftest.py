@@ -1,23 +1,21 @@
 import pytest_asyncio
-
 from sqlalchemy import NullPool
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.models import Base
 from app.core import get_settings
-
+from app.models import Base
 from tests.factories import (
-    UserFactory,
-    ProjectFactory,
-    CompanyFactory,
-    RoleFactory,
+    AlternativeCriterionFactory,
     AlternativeFactory,
     CalculationResultFactory,
+    CompanyFactory,
     CriterionFactory,
     LinguisticEvaluationFactory,
-    ProjectCriterionEvaluationFactory,
-    AlternativeCriterionFactory,
     ProjectAlternativeFactory,
+    ProjectCriterionEvaluationFactory,
+    ProjectFactory,
+    RoleFactory,
+    UserFactory,
 )
 
 

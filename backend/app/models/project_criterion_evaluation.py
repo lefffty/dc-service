@@ -1,4 +1,4 @@
-from sqlalchemy import Column, ForeignKey, DateTime, PrimaryKeyConstraint, func
+from sqlalchemy import Column, DateTime, ForeignKey, PrimaryKeyConstraint, func
 from sqlalchemy.orm import relationship
 
 from app.models.base import Base
@@ -7,16 +7,32 @@ from app.models.base import Base
 class ProjectCriterionEvaluation(Base):
     __tablename__ = "project_criterion_evaluation"
 
-    project_id =    Column(ForeignKey("project.id"), nullable=False, comment="Ссылка на проект")
-    criterion_id =  Column(ForeignKey("criterion.id"), nullable=False, comment="Ссылка на критерий")
-    evaluation_id = Column(ForeignKey("linguistic_evaluation.id"), nullable=False, comment="Ссылка на оценку")
-    created_at =    Column(DateTime, default=func.now(), comment="Дата и время создания записи")
-    updated_at =    Column(DateTime, onupdate=func.now(), comment="Дата и время обновления записи")
+    project_id = Column(
+        ForeignKey("project.id"), nullable=False, comment="Ссылка на проект"
+    )
+    criterion_id = Column(
+        ForeignKey("criterion.id"), nullable=False, comment="Ссылка на критерий"
+    )
+    evaluation_id = Column(
+        ForeignKey("linguistic_evaluation.id"),
+        nullable=False,
+        comment="Ссылка на оценку",
+    )
+    created_at = Column(
+        DateTime, default=func.now(), comment="Дата и время создания записи"
+    )
+    updated_at = Column(
+        DateTime, onupdate=func.now(), comment="Дата и время обновления записи"
+    )
 
     project = relationship("Project", back_populates="criterion_evaluations")
     criterion = relationship("Criterion", back_populates="criterion_evaluations")
-    evaluation = relationship("LinguisticEvaluation", back_populates="criterion_evaluations")
+    evaluation = relationship(
+        "LinguisticEvaluation", back_populates="criterion_evaluations"
+    )
 
     __table_args__ = (
-        PrimaryKeyConstraint("project_id", "criterion_id", name="pk_project_criterion_evaluation"),
+        PrimaryKeyConstraint(
+            "project_id", "criterion_id", name="pk_project_criterion_evaluation"
+        ),
     )

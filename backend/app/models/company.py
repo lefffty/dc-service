@@ -2,8 +2,8 @@ from sqlalchemy import Column, DateTime, String, func
 from sqlalchemy.orm import relationship
 from sqlalchemy.types import Integer
 
-from app.models.base import Base
 from app.core.constants import CompanyConsts
+from app.models.base import Base
 
 
 class Company(Base):

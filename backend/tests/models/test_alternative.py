@@ -2,12 +2,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.models import Alternative
-
 from tests.factories import (
-    ProjectFactory,
     AlternativeFactory,
-    ProjectAlternativeFactory,
     CalculationResultFactory,
+    ProjectAlternativeFactory,
+    ProjectFactory,
 )
 
 

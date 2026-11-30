@@ -1,9 +1,8 @@
-from sqlalchemy.orm import selectinload
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.models import User
-
-from tests.factories import UserFactory, RoleFactory
+from tests.factories import RoleFactory, UserFactory
 
 
 async def test_relationship_between_user_and_role(db_session):

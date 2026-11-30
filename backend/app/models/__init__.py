@@ -13,15 +13,15 @@ __all__ = [
     "project_alternative",
 ]
 
+from .alternative import Alternative
+from .alternative_criterion import AlternativeCriterion
+from .base import Base
+from .calculation_result import CalculationResult
 from .company import Company
+from .criterion import Criterion, CriterionType
+from .linguistic_evaluation import LinguisticEvaluation
 from .project import Project
+from .project_alternative import ProjectAlternative
+from .project_criterion_evaluation import ProjectCriterionEvaluation
 from .role import Role
 from .user import User
-from .alternative import Alternative
-from .criterion import Criterion, CriterionType
-from .calculation_result import CalculationResult
-from .linguistic_evaluation import LinguisticEvaluation
-from .project_criterion_evaluation import ProjectCriterionEvaluation
-from .alternative_criterion import AlternativeCriterion
-from .project_alternative import ProjectAlternative
-from .base import Base

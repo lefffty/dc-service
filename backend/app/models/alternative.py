@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Float, DateTime, Integer, func
+from sqlalchemy import Column, DateTime, Float, Integer, String, func
 from sqlalchemy.orm import relationship
 
 from app.core.constants import AlternativeConsts

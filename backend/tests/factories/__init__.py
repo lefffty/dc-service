@@ -12,14 +12,14 @@ __all__ = [
     "project_alternative",
 ]
 
-from .user import UserFactory
-from .project import ProjectFactory
-from .company import CompanyFactory
-from .role import RoleFactory
-from .criterion import CriterionFactory
 from .alternative import AlternativeFactory
-from .calculation_result import CalculationResultFactory
-from .linguistic_evaluation import LinguisticEvaluationFactory
-from .project_criterion_evaluation import ProjectCriterionEvaluationFactory
 from .alternative_criterion import AlternativeCriterionFactory
+from .calculation_result import CalculationResultFactory
+from .company import CompanyFactory
+from .criterion import CriterionFactory
+from .linguistic_evaluation import LinguisticEvaluationFactory
+from .project import ProjectFactory
 from .project_alternative import ProjectAlternativeFactory
+from .project_criterion_evaluation import ProjectCriterionEvaluationFactory
+from .role import RoleFactory
+from .user import UserFactory

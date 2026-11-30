@@ -1,16 +1,15 @@
-from sqlalchemy.orm import selectinload
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.models import Project
-
 from tests.factories import (
-    CompanyFactory,
-    ProjectFactory,
-    AlternativeFactory,
-    ProjectAlternativeFactory,
-    CalculationResultFactory,
-    ProjectCriterionEvaluationFactory,
     AlternativeCriterionFactory,
+    AlternativeFactory,
+    CalculationResultFactory,
+    CompanyFactory,
+    ProjectAlternativeFactory,
+    ProjectCriterionEvaluationFactory,
+    ProjectFactory,
 )
 
 

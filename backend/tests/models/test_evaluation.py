@@ -1,12 +1,11 @@
-from sqlalchemy.orm import selectinload
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.models import LinguisticEvaluation
-
 from tests.factories import (
-    LinguisticEvaluationFactory,
     AlternativeCriterionFactory,
-    ProjectCriterionEvaluationFactory
+    LinguisticEvaluationFactory,
+    ProjectCriterionEvaluationFactory,
 )
 
 
