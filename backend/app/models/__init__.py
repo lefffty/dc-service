@@ -6,6 +6,7 @@ __all__ = [
     "user",
     "alternative",
     "criterion",
+    "calculation_result",
 ]
 
 from .company import Company
@@ -14,4 +15,5 @@ from .role import Role
 from .user import User
 from .alternative import Alternative
 from .criterion import Criterion, CriterionType
+from .calculation_result import CalculationResult
 from .base import Base

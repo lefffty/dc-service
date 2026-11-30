@@ -15,3 +15,4 @@ class Project(Base):
     company_id = Column(ForeignKey("company.id"), nullable=False)
 
     company = relationship("Company", back_populates="projects")
+    calculation_results = relationship("CalculationResult", back_populates="project")
