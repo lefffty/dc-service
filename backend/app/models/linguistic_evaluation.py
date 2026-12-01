@@ -1,4 +1,5 @@
-from sqlalchemy import CheckConstraint, Column, DateTime, Float, Integer, String, func
+from sqlalchemy import (CheckConstraint, Column, DateTime, Float, Integer,
+                        String, func)
 from sqlalchemy.orm import relationship
 
 from app.core.constants import LinguisticEvaluationConsts

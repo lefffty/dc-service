@@ -1,7 +1,7 @@
 import copy
-import os
 import json
 import logging
+import os
 from contextvars import ContextVar
 from datetime import UTC, datetime
 from logging import LogRecord
@@ -25,10 +25,11 @@ class JSONFormatter(logging.Formatter):
             "datetime": datetime.fromtimestamp(record.created, tz=UTC).isoformat(),
             "level": record.levelname,
             "name": record.name,
+            "user_id": getattr(record, "user_id", "-"),
+            "request_id": getattr(record, "request_id", "-"),
             "message": record.getMessage(),
             "service": SERVICE_NAME,
             "environment": ENVIRONMENT,
-            "request_id": getattr(record, "request_id", "-"),
         }
 
         if record.exc_info:
@@ -46,7 +47,6 @@ def setup_logger():
     logger.setLevel(logging.INFO)
     logger.addHandler(handler)
 
-    # Embedded uvicorn loggers
     for name in (
         "uvicorn",
         "uvicorn.access",
@@ -59,7 +59,6 @@ def setup_logger():
 
         uvicorn_logger.propagate = True
 
-    # Embedded SQLAlchemy loggers
     for name in (
         "sqlalchemy",
         "sqlalchemy.engine.Engine",

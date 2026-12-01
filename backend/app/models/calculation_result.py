@@ -1,4 +1,5 @@
-from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, SmallInteger, func
+from sqlalchemy import (Column, DateTime, Float, ForeignKey, Integer,
+                        SmallInteger, func)
 from sqlalchemy.orm import relationship
 
 from app.models.base import Base

@@ -28,9 +28,9 @@ class User(Base):
     @validates("email")
     def validate_email(self, _, value: str):
         if not value:
-            raise ValueError("Email cannot be empty!")
+            raise ValueError("Адрес электронной почты не должен быть пустым")
         if len(value) > UserConsts.EMAIL_LENGTH:
-            raise ValueError("Email length is not valid!")
+            raise ValueError("Адрес электронной почты слишком длинный")
         if not check_email(value):
-            raise ValueError(f"Emael specified({value}) is not valid!")
+            raise ValueError("Указанный адрес электронной почты(%s) некорректен", value)
         return value

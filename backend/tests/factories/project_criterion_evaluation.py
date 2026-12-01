@@ -2,11 +2,8 @@ from factory import Faker, SubFactory
 from factory.alchemy import SQLAlchemyModelFactory
 
 from app.models import ProjectCriterionEvaluation
-from tests.factories import (
-    CriterionFactory,
-    LinguisticEvaluationFactory,
-    ProjectFactory,
-)
+from tests.factories import (CriterionFactory, LinguisticEvaluationFactory,
+                             ProjectFactory)
 
 
 class ProjectCriterionEvaluationFactory(SQLAlchemyModelFactory):

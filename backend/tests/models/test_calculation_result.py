@@ -2,7 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.models import CalculationResult
-from tests.factories import AlternativeFactory, CalculationResultFactory, ProjectFactory
+from tests.factories import (AlternativeFactory, CalculationResultFactory,
+                             ProjectFactory)
 
 
 async def test_relationship_between_calculation_result_and_project(db_session):

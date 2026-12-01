@@ -11,6 +11,7 @@ __all__ = [
     "project_criterion_evaluation",
     "alternative_criterion",
     "project_alternative",
+    "token_blocklist",
 ]
 
 from .alternative import Alternative
@@ -24,4 +25,5 @@ from .project import Project
 from .project_alternative import ProjectAlternative
 from .project_criterion_evaluation import ProjectCriterionEvaluation
 from .role import Role
+from .token_blocklist import TokenBlockList
 from .user import User

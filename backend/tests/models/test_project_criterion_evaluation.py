@@ -2,12 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.models import ProjectCriterionEvaluation
-from tests.factories import (
-    CriterionFactory,
-    LinguisticEvaluationFactory,
-    ProjectCriterionEvaluationFactory,
-    ProjectFactory,
-)
+from tests.factories import (CriterionFactory, LinguisticEvaluationFactory,
+                             ProjectCriterionEvaluationFactory, ProjectFactory)
 
 
 async def test_relationship_between_pce_and_project(db_session):

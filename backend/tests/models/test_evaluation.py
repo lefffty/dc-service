@@ -2,11 +2,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.models import LinguisticEvaluation
-from tests.factories import (
-    AlternativeCriterionFactory,
-    LinguisticEvaluationFactory,
-    ProjectCriterionEvaluationFactory,
-)
+from tests.factories import (AlternativeCriterionFactory,
+                             LinguisticEvaluationFactory,
+                             ProjectCriterionEvaluationFactory)
 
 
 async def test_relationship_between_evaluation_and_pce(db_session):

@@ -2,13 +2,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.models import AlternativeCriterion
-from tests.factories import (
-    AlternativeCriterionFactory,
-    AlternativeFactory,
-    CriterionFactory,
-    LinguisticEvaluationFactory,
-    ProjectFactory,
-)
+from tests.factories import (AlternativeCriterionFactory, AlternativeFactory,
+                             CriterionFactory, LinguisticEvaluationFactory,
+                             ProjectFactory)
 
 
 async def test_relationship_between_ac_and_location(db_session):

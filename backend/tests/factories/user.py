@@ -1,7 +1,9 @@
 from factory import Faker, SubFactory
 from factory.alchemy import SQLAlchemyModelFactory
+from polyfactory.factories.pydantic_factory import ModelFactory
 
 from app.models import User
+from app.schemas.auth import UserRegister
 from tests.factories.company import CompanyFactory
 from tests.factories.role import RoleFactory
 
@@ -19,3 +21,7 @@ class UserFactory(SQLAlchemyModelFactory):
     updated_at = Faker("date_time")
     role = SubFactory(RoleFactory)
     company = SubFactory(CompanyFactory)
+
+
+class UserRegisterFactory(ModelFactory[UserRegister]):
+    __model__ = UserRegister

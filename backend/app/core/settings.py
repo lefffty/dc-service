@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     port: int
     database_name: str
     test_database_name: str
+    jwt_secret_key: str
 
     model_config = SettingsConfigDict(
         env_file=".env", env_prefix="APP_", env_file_encoding="utf-8", extra="ignore"

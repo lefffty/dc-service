@@ -2,15 +2,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.models import Project
-from tests.factories import (
-    AlternativeCriterionFactory,
-    AlternativeFactory,
-    CalculationResultFactory,
-    CompanyFactory,
-    ProjectAlternativeFactory,
-    ProjectCriterionEvaluationFactory,
-    ProjectFactory,
-)
+from tests.factories import (AlternativeCriterionFactory, AlternativeFactory,
+                             CalculationResultFactory, CompanyFactory,
+                             ProjectAlternativeFactory,
+                             ProjectCriterionEvaluationFactory, ProjectFactory)
 
 
 async def test_relationship_between_project_and_company(db_session):
