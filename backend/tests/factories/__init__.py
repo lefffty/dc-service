@@ -13,14 +13,21 @@ __all__ = [
     "ProjectAlternativeFactory",
     "TokenBlockListFactory",
     "CalculationResultCreateFactory",
+    "LinguisticEvaluationCreateFactory",
+    "LinguisticEvaluationUpdateFactory",
 ]
+
 
 from .alternative import AlternativeFactory
 from .alternative_criterion import AlternativeCriterionFactory
 from .calculation_result import CalculationResultFactory, CalculationResultCreateFactory
 from .company import CompanyFactory
 from .criterion import CriterionFactory
-from .linguistic_evaluation import LinguisticEvaluationFactory
+from .linguistic_evaluation import (
+    LinguisticEvaluationFactory,
+    LinguisticEvaluationCreateFactory,
+    LinguisticEvaluationUpdateFactory
+)
 from .project import ProjectFactory
 from .project_alternative import ProjectAlternativeFactory
 from .project_criterion_evaluation import ProjectCriterionEvaluationFactory
