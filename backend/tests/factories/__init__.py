@@ -15,6 +15,8 @@ __all__ = [
     "CalculationResultCreateFactory",
     "LinguisticEvaluationCreateFactory",
     "LinguisticEvaluationUpdateFactory",
+    "CriterionCreateFactory",
+    "CriterionUpdateFactory",
 ]
 
 
@@ -22,7 +24,11 @@ from .alternative import AlternativeFactory
 from .alternative_criterion import AlternativeCriterionFactory
 from .calculation_result import CalculationResultFactory, CalculationResultCreateFactory
 from .company import CompanyFactory
-from .criterion import CriterionFactory
+from .criterion import (
+    CriterionFactory,
+    CriterionCreateFactory,
+    CriterionUpdateFactory,
+)
 from .linguistic_evaluation import (
     LinguisticEvaluationFactory,
     LinguisticEvaluationCreateFactory,

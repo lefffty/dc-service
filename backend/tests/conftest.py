@@ -22,6 +22,7 @@ from app.repositories.project import ProjectRepository
 from app.repositories.alternative import AlternativeRepository
 from app.repositories.calculation_result import CalculationResultRepository
 from app.repositories.linguistic_evaluation import LinguisticEvaluationRepository
+from app.repositories.criterion import CriterionRepository
 from app.services.auth import AuthService
 from app.services.topsis import FuzzyTopsisService
 from tests.factories import (
@@ -283,6 +284,11 @@ def calc_result_repo(db_session):
 @pytest_asyncio.fixture
 def evaluation_repo(db_session):
     return LinguisticEvaluationRepository(db_session)
+
+
+@pytest_asyncio.fixture
+def criterion_repo(db_session):
+    return CriterionRepository(db_session)
 
 
 @pytest.fixture
