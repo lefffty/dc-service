@@ -1,29 +1,91 @@
-import logging
-
-from typing import Sequence, List
+from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, func, update
 from sqlalchemy.dialects.postgresql import distinct_on
 
 from app.models import (
     Criterion,
     Alternative,
     AlternativeCriterion, 
+    Project,
     ProjectAlternative, 
     LinguisticEvaluation,
     ProjectCriterionEvaluation, 
 )
-
-
-logger = logging.getLogger(__name__)
+from app.schemas.project import ProjectCreate, ProjectUpdate
 
 
 class ProjectRepository:
     def __init__(self, db: AsyncSession):
         self._db = db
 
-    async def get_criterion_weights(self, project_id: int) -> Sequence[ProjectCriterionEvaluation]:
+    async def create(self, data: ProjectCreate) -> Project:
+        project = Project(**data.model_dump())
+        self._db.add(project)
+        await self._db.commit()
+        return project
+
+    async def get_by_id(self, project_id: int) -> Optional[Project]:
+        stmt = (
+            select(Project)
+            .where(Project.id == project_id)
+        )
+        result = await self._db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def delete(self, project_id: int) -> bool:
+        project = await self.get_by_id(project_id)
+        if not project:
+            return False
+        await self._db.delete(project)
+        await self._db.commit()
+        return True
+
+    async def update(self, project_id: int, data: ProjectUpdate) -> Optional[Project]:
+        update_data = data.model_dump(exclude_none=True, exclude_unset=True)
+        if not update_data:
+            return await self.get_by_id(project_id)
+
+        stmt = (
+            update(Project)
+            .where(Project.id == project_id)
+            .values(**update_data)
+            .returning(Project)
+        )
+
+        result = await self._db.execute(stmt)
+        await self._db.flush()
+        return result.scalar_one_or_none()
+
+    async def count(self) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(Project)
+        )
+        result = await self._db.execute(stmt)
+        return result.scalar_one()
+
+    async def list(self, limit: int = 100, offset: int = 0) -> List[Project]:
+        stmt = (
+            select(Project)
+            .limit(limit)
+            .offset(offset)
+        )
+        results = await self._db.execute(stmt)
+        return results.scalars().all()
+
+    async def company_list(self, company_id: int, limit: int = 100, offset: int = 0) -> List[Project]:
+        stmt = (
+            select(Project)
+            .where(Project.company_id == company_id)
+            .limit(limit)
+            .offset(offset)
+        )
+        results = await self._db.execute(stmt)
+        return results.scalars().all()
+
+    async def get_criterion_weights(self, project_id: int) -> List[List[ProjectCriterionEvaluation]]:
         stmt = (
             select(
                 LinguisticEvaluation.lower_value,

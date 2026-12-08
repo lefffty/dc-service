@@ -40,7 +40,11 @@ from .linguistic_evaluation import (
     LinguisticEvaluationCreateFactory,
     LinguisticEvaluationUpdateFactory
 )
-from .project import ProjectFactory
+from .project import (
+    ProjectFactory,
+    ProjectCreateFactory,
+    ProjectUpdateFactory,
+)
 from .project_alternative import ProjectAlternativeFactory
 from .project_criterion_evaluation import ProjectCriterionEvaluationFactory
 from .role import RoleFactory

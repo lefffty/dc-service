@@ -147,6 +147,14 @@ async def project(db_session: AsyncSession, company: CompanyFactory):
 
 
 @pytest_asyncio.fixture
+async def projects(db_session: AsyncSession, company: CompanyFactory):
+    projects = ProjectFactory.build_batch(size=3, company=company)
+    db_session.add_all(projects)
+    await db_session.commit()
+    return projects
+
+
+@pytest_asyncio.fixture
 async def criterions(db_session: AsyncSession) -> List[CriterionFactory]:
     _criterions = CriterionFactory.build_batch(3)
     db_session.add_all(_criterions)
