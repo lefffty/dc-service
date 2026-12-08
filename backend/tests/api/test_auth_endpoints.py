@@ -35,7 +35,7 @@ class TestAuthenticationEndpoints:
     async def test_login_missing_fields(self, client, test_user, user_credentials):
         response = await client.post(
             "/auth/login",
-            data=user_credentials.pop("password"),
+            json=user_credentials.pop("password"),
         )
         assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 

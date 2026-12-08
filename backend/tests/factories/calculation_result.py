@@ -1,7 +1,11 @@
 from factory import Faker, SubFactory
 from factory.alchemy import SQLAlchemyModelFactory
 
+from polyfactory.factories.pydantic_factory import ModelFactory
+
 from app.models import CalculationResult
+from app.schemas.calculation_result import CalculationResultCreate
+
 from tests.factories.alternative import AlternativeFactory
 from tests.factories.project import ProjectFactory
 
@@ -17,3 +21,7 @@ class CalculationResultFactory(SQLAlchemyModelFactory):
     calculated_at = Faker("date_time")
     project = SubFactory(ProjectFactory)
     alternative = SubFactory(AlternativeFactory)
+
+
+class CalculationResultCreateFactory(ModelFactory[CalculationResultCreate]):
+    __model__ = CalculationResultCreate

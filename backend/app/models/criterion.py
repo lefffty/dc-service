@@ -22,7 +22,7 @@ class Criterion(Base):
     description = Column(
         Text, nullable=True, default="No description", comment="Описание"
     )
-    type = Column(
+    type: str = Column(
         Enum(CriterionType),
         default=CriterionType.COST,
         nullable=False,

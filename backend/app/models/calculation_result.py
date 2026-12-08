@@ -21,10 +21,10 @@ class CalculationResult(Base):
         DateTime, default=func.now(), comment="Дата и время получения результата"
     )
 
-    project_id = Column(
+    project_id: int = Column(
         ForeignKey("project.id"), nullable=False, comment="Ссылка на проект"
     )
-    alternative_id = Column(
+    alternative_id: int = Column(
         ForeignKey("alternative.id"), nullable=False, comment="Ссылка на альтернативы"
     )
 

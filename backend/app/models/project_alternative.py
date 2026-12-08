@@ -7,10 +7,10 @@ from app.models.base import Base
 class ProjectAlternative(Base):
     __tablename__ = "project_alternative"
 
-    project_id = Column(
+    project_id: int = Column(
         ForeignKey("project.id"), nullable=False, comment="Ссылка на проект"
     )
-    alternative_id = Column(
+    alternative_id: int = Column(
         ForeignKey("alternative.id"), nullable=False, comment="Ссылка на альтернативу"
     )
 

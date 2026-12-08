@@ -7,13 +7,13 @@ from app.models.base import Base
 class ProjectCriterionEvaluation(Base):
     __tablename__ = "project_criterion_evaluation"
 
-    project_id = Column(
+    project_id: int = Column(
         ForeignKey("project.id"), nullable=False, comment="Ссылка на проект"
     )
-    criterion_id = Column(
+    criterion_id: int = Column(
         ForeignKey("criterion.id"), nullable=False, comment="Ссылка на критерий"
     )
-    evaluation_id = Column(
+    evaluation_id: int = Column(
         ForeignKey("linguistic_evaluation.id"),
         nullable=False,
         comment="Ссылка на оценку",

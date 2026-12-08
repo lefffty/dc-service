@@ -1,5 +1,6 @@
 import inspect
 from unittest.mock import MagicMock
+from typing import List
 
 import httpx
 import pytest
@@ -17,8 +18,23 @@ from app.main import app
 from app.models import Base
 from app.repositories.token_blocklist import TokenBlockListRepository
 from app.repositories.user import UserRepository
+from app.repositories.project import ProjectRepository
+from app.repositories.alternative import AlternativeRepository
+from app.repositories.calculation_result import CalculationResultRepository
 from app.services.auth import AuthService
-from tests.factories import CompanyFactory, RoleFactory, UserFactory
+from app.services.topsis import FuzzyTopsisService
+from tests.factories import (
+    CompanyFactory,
+    RoleFactory, 
+    UserFactory, 
+    ProjectFactory, 
+    CriterionFactory,
+    AlternativeFactory,
+    AlternativeCriterionFactory,
+    ProjectAlternativeFactory,
+    LinguisticEvaluationFactory,
+    ProjectCriterionEvaluationFactory,
+)
 
 HASHED_VALUE = "f57ae3de5b14e2481d68de5f8a3080b22f0c0004d871e0b7b2bfff9b8e65749d"
 
@@ -121,6 +137,116 @@ async def role(db_session, company):
 
 
 @pytest_asyncio.fixture
+async def project(db_session: AsyncSession, company: CompanyFactory):
+    project = ProjectFactory(company=company)
+    db_session.add(project)
+    await db_session.commit()
+    return project
+
+
+@pytest_asyncio.fixture
+async def criterions(db_session: AsyncSession) -> List[CriterionFactory]:
+    _criterions = CriterionFactory.build_batch(3)
+    db_session.add_all(_criterions)
+    await db_session.commit()
+    return _criterions
+
+
+@pytest_asyncio.fixture
+async def evaluations(db_session: AsyncSession):
+    _evaluations = LinguisticEvaluationFactory.build_batch(3)
+    db_session.add_all(_evaluations)
+    await db_session.commit()
+    return _evaluations
+
+
+@pytest_asyncio.fixture
+async def alternatives(db_session: AsyncSession):
+    _alternatives = AlternativeFactory.build_batch(3)
+    db_session.add_all(_alternatives)
+    await db_session.commit()
+    return _alternatives
+
+
+@pytest_asyncio.fixture
+async def project_criterion_evaluations(
+    db_session: AsyncSession,
+    project: ProjectFactory,
+    criterions: List[CriterionFactory],
+    evaluations: List[LinguisticEvaluationFactory],
+) -> List[ProjectCriterionEvaluationFactory]:
+    instances = []
+
+    for criterion, evaluations in zip(criterions, evaluations):
+        instance = ProjectCriterionEvaluationFactory(
+            project=project,
+            criterion=criterion,
+            evaluation=evaluations,
+        )
+        instances.append(instance)
+
+    db_session.add_all(instances)
+    await db_session.commit()
+
+    return instances
+
+
+@pytest_asyncio.fixture
+async def project_alternatives(
+    db_session: AsyncSession,
+    project: ProjectFactory,
+    alternatives: List[AlternativeFactory]
+):
+    instances = []
+
+    for alternative in alternatives:
+        instance = ProjectAlternativeFactory(
+            project=project,
+            alternative=alternative
+        )
+        instances.append(instance)
+
+    db_session.add_all(instances)
+    await db_session.commit()
+
+    return instances
+
+
+@pytest_asyncio.fixture
+async def alternative_criterion(
+    db_session: AsyncSession,
+    project: ProjectFactory,
+    alternatives: List[AlternativeFactory],
+    evaluations: List[LinguisticEvaluationFactory],
+    criterions: List[CriterionFactory],
+):
+    instances = []
+    
+    for i, alternative in enumerate(alternatives):
+        for j, criterion in enumerate(criterions):
+            base = 1.0 + i + j * 0.5
+            evaluation = LinguisticEvaluationFactory(
+                lower_value=base,
+                median_value=base + 1.0,
+                upper_value=base + 2.0,
+            )
+            db_session.add(evaluation)
+            await db_session.flush()
+            instances.append(
+                AlternativeCriterionFactory(
+                    project=project,
+                    alternative=alternative,
+                    criterion=criterion,
+                    evaluation=evaluation,
+                )
+            )
+
+    db_session.add_all(instances)
+    await db_session.commit()
+    return instances
+
+
+@pytest_asyncio.fixture
 def user_credentials():
     return {
         "username": TEST_EMAIL,
@@ -136,6 +262,21 @@ def user_repo(db_session):
 @pytest_asyncio.fixture
 def token_blocklist_repo(db_session):
     return TokenBlockListRepository(db_session)
+
+
+@pytest_asyncio.fixture
+def project_repo(db_session):
+    return ProjectRepository(db_session)
+
+
+@pytest_asyncio.fixture
+def alternative_repo(db_session):
+    return AlternativeRepository(db_session)
+
+
+@pytest_asyncio.fixture
+def calc_result_repo(db_session):
+    return CalculationResultRepository(db_session)
 
 
 @pytest.fixture
@@ -156,3 +297,8 @@ def mock_authx():
 @pytest.fixture(autouse=True)
 def auth_service(user_repo, mock_authx, mock_bcrypt_context):
     return AuthService(user_repo, mock_bcrypt_context, mock_authx)
+
+
+@pytest.fixture(autouse=True)
+def topsis_service(project_repo, alternative_repo, calc_result_repo):
+    return FuzzyTopsisService(project_repo, alternative_repo, calc_result_repo)

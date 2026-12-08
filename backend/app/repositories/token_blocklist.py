@@ -14,13 +14,13 @@ class TokenBlockListRepository:
             token = await self._session.execute(stmt)
         return token.scalars().first()
 
-    async def get_count(self) -> int:
+    async def get_count(self) -> int | None:
         async with self._session.begin():
             stmt = select(func.count()).select_from(TokenBlockList)
             result = await self._session.execute(stmt)
         return result.scalars().first()
 
-    async def create(self, jti: str) -> TokenBlockList | None:
+    async def create(self, jti: str) -> None:
         try:
             token = TokenBlockList(jti=jti)
             self._session.add(token)

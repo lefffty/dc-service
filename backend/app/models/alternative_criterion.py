@@ -7,22 +7,22 @@ from app.models.base import Base
 class AlternativeCriterion(Base):
     __tablename__ = "alternative_criterion"
 
-    alternative_id = Column(
+    alternative_id: int = Column(
         ForeignKey("alternative.id", ondelete="CASCADE"),
         nullable=False,
         comment="Ссылка на альтернативу (локацию)",
     )
-    criterion_id = Column(
+    criterion_id: int = Column(
         ForeignKey("criterion.id", ondelete="CASCADE"),
         nullable=False,
         comment="Ссылка на критерий",
     )
-    evaluation_id = Column(
+    evaluation_id: int = Column(
         ForeignKey("linguistic_evaluation.id"),
         nullable=False,
         comment="Ссылка на лингвистическую оценку",
     )
-    project_id = Column(
+    project_id: int = Column(
         ForeignKey("project.id", ondelete="CASCADE"),
         nullable=False,
         comment="Ссылка на проект",

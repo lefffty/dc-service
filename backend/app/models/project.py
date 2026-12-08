@@ -12,7 +12,7 @@ class Project(Base):
     name = Column(String(ProjectConsts.NAME_LENGTH), nullable=False)
     created_at = Column(DateTime, nullable=False, default=func.now())
     updated_at = Column(DateTime, nullable=True, onupdate=func.now())
-    company_id = Column(ForeignKey("company.id"), nullable=False)
+    company_id: int = Column(ForeignKey("company.id"), nullable=False)
 
     company = relationship("Company", back_populates="projects")
     calculation_results = relationship("CalculationResult", back_populates="project")
