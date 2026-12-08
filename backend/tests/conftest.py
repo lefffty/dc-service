@@ -24,6 +24,7 @@ from app.repositories.calculation_result import CalculationResultRepository
 from app.repositories.linguistic_evaluation import LinguisticEvaluationRepository
 from app.repositories.criterion import CriterionRepository
 from app.repositories.company import CompanyRepository
+from app.repositories.role import RoleRepository
 from app.services.auth import AuthService
 from app.services.topsis import FuzzyTopsisService
 from tests.factories import (
@@ -144,6 +145,14 @@ async def role(db_session, company):
     db_session.add(_role)
     await db_session.commit()
     return _role
+
+
+@pytest_asyncio.fixture
+async def roles(db_session):
+    roles = RoleFactory.build_batch(3)
+    db_session.add_all(roles)
+    await db_session.commit()
+    return roles
 
 
 @pytest_asyncio.fixture
@@ -310,6 +319,11 @@ def criterion_repo(db_session):
 @pytest_asyncio.fixture
 def company_repo(db_session):
     return CompanyRepository(db_session)
+
+
+@pytest_asyncio.fixture
+def role_repo(db_session):
+    return RoleRepository(db_session)
 
 
 @pytest.fixture

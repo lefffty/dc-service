@@ -3,9 +3,13 @@ __all__ = [
     "AlternativeCreateFactory",
     "AlternativeUpdateFactory",
     "CompanyFactory",
+    "CompanyCreateFactory",
+    "CompanyUpdateFactory",
     "UserFactory",
     "ProjectFactory",
     "RoleFactory",
+    "RoleCreateFactory",
+    "RoleUpdateFactory",
     "CriterionFactory",
     "AlternativeCriterionFactory",
     "CalculationResultFactory",
@@ -53,6 +57,10 @@ from .project import (
 )
 from .project_alternative import ProjectAlternativeFactory
 from .project_criterion_evaluation import ProjectCriterionEvaluationFactory
-from .role import RoleFactory
+from .role import (
+    RoleFactory,
+    RoleCreateFactory,
+    RoleUpdateFactory,
+)
 from .token_blocklist import TokenBlockListFactory
 from .user import UserFactory
