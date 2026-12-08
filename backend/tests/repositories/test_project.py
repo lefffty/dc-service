@@ -30,8 +30,10 @@ class TestProjectRepository:
     ):
         results = await project_repo.get_project_alternatives_ids(project.id)
 
+        expected_ids = [pa.alternative_id for pa in project_alternatives]
+
         assert len(results) == 3
-        assert results == [25, 26, 27]
+        assert sorted(results) == sorted(expected_ids)
 
     async def test_get_criterion_types(
         self,

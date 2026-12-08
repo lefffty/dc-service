@@ -26,7 +26,7 @@ class CriterionRepository:
         return evaluation
 
     async def update(self, criterion_id: int, data: CriterionUpdate) -> Optional[Criterion]:
-        update_data = data.model_dump(exclude_unset=True)
+        update_data = data.model_dump(exclude_unset=True, exclude_none=True)
         if not update_data:
             return await self.get_by_id(criterion_id)
 

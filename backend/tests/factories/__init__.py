@@ -1,5 +1,7 @@
 __all__ = [
     "AlternativeFactory",
+    "AlternativeCreateFactory",
+    "AlternativeUpdateFactory",
     "CompanyFactory",
     "UserFactory",
     "ProjectFactory",
@@ -20,7 +22,11 @@ __all__ = [
 ]
 
 
-from .alternative import AlternativeFactory
+from .alternative import (
+    AlternativeFactory,
+    AlternativeCreateFactory,
+    AlternativeUpdateFactory,
+)
 from .alternative_criterion import AlternativeCriterionFactory
 from .calculation_result import CalculationResultFactory, CalculationResultCreateFactory
 from .company import CompanyFactory
