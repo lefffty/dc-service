@@ -1,9 +1,10 @@
 from typing import Optional, List
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, func
+from sqlalchemy import select, update, func, exists
 
 from app.models.role import Role
+from app.models.user import User
 from app.schemas.role import RoleCreate, RoleUpdate
 
 
@@ -81,3 +82,10 @@ class RoleRepository:
         )
         result = await self._db.execute(stmt)
         return result.scalars().first()
+
+    async def has_users(self, role_id: int) -> bool:
+        stmt = (
+            select(exists().where(User.role_id == role_id))
+        )
+        result = await self._db.execute(stmt)
+        return result.scalar_one()

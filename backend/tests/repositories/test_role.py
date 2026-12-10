@@ -6,6 +6,7 @@ from app.models.role import Role
 from app.schemas.role import RoleUpdate
 
 from tests.factories import (
+    UserFactory,
     RoleFactory,
     RoleCreateFactory,
     RoleUpdateFactory,
@@ -133,3 +134,13 @@ class TestRoleRepository:
         result = await role_repo.get_admin_id()
 
         assert role.id == result
+
+    async def test_has_users(
+            self,
+            role_repo: RoleRepository,
+            role: RoleFactory,
+            users: List[UserFactory],
+    ):
+        result = await role_repo.has_users(role.id)
+
+        assert result
