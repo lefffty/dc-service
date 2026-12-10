@@ -1,6 +1,6 @@
 from pydantic import BaseModel, EmailStr, Field
 
-from app.schemas.company import CompanyResponse
+from app.schemas.company import CompanyShortResponse
 from app.schemas.role import RoleResponse
 
 
@@ -54,7 +54,7 @@ class UserMe(BaseModel):
     last_name: str      = Field(description="Фамилия")
     email: EmailStr     = Field(description="Электронная почта пользователя")
     role: RoleResponse
-    company: CompanyResponse
+    company: CompanyShortResponse
 
     model_config = {
         "from_attributes": True,

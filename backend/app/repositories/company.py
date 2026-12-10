@@ -2,6 +2,7 @@ from typing import Optional, List
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update, func, exists
+from sqlalchemy.orm import selectinload
 
 from app.models.company import Company
 from app.models.project import Project
@@ -33,6 +34,7 @@ class CompanyRepository:
         stmt = (
             select(Company)
             .where(Company.id == company_id)
+            .options(selectinload(Company.projects))
         )
         result = await self._db.execute(stmt)
         return result.scalar_one_or_none()
@@ -41,7 +43,7 @@ class CompanyRepository:
         company = Company(**data.model_dump())
         self._db.add(company)
         await self._db.commit()
-        return company
+        return await self.get_by_id(company.id)
 
     async def update(self, company_id: int, data: CompanyUpdate) -> Optional[Company]:
         update_data = data.model_dump(exclude_unset=True, exclude_none=True)
@@ -72,6 +74,7 @@ class CompanyRepository:
             select(Company)
             .offset(offset)
             .limit(limit)
+            .options(selectinload(Company.projects))
         )
         results = await self._db.execute(stmt)
         return list(results.scalars().all())

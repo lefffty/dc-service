@@ -1,9 +1,10 @@
-import pytest
+from typing import List
 from unittest.mock import patch
 from fastapi import status
 
 from app.repositories.company import CompanyRepository
-from tests.factories import CompanyCreateFactory, CompanyUpdateFactory
+
+from tests.factories import CompanyCreateFactory, CompanyUpdateFactory, ProjectFactory
 
 
 class TestCompanyEndpoints:
@@ -16,13 +17,14 @@ class TestCompanyEndpoints:
         assert len(data) == 3
         assert data[0]["name"] is not None
 
-    async def test_get_company_success(self, client, company):
+    async def test_get_company_success(self, client, company, projects: List[ProjectFactory]):
         response = await client.get(f"/company/{company.id}")
         
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["id"] == company.id
         assert data["name"] == company.name
+        assert len(data["projects"]) == len(projects)
 
     async def test_get_company_not_found(self, client):
         response = await client.get("/company/9999")
