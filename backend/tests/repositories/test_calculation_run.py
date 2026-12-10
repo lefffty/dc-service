@@ -1,5 +1,3 @@
-from typing import List
-
 from app.repositories.calculation_run import CalculationRunRepository
 
 from tests.factories import (

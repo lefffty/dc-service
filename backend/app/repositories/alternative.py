@@ -53,6 +53,7 @@ class AlternativeRepository:
         if not evaluation:
             return False
         await self._db.delete(evaluation)
+        await self._db.commit()
         return True 
 
     async def count(self) -> int:
