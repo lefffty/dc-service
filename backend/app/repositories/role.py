@@ -73,3 +73,11 @@ class RoleRepository:
         )
         results = await self._db.execute(stmt)
         return list(results.scalars().all())
+
+    async def get_admin_id(self) -> Optional[int]:
+        stmt = (
+            select(Role.id)
+            .where(Role.name == "admin")
+        )
+        result = await self._db.execute(stmt)
+        return result.scalars().first()

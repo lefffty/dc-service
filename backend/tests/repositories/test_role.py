@@ -124,3 +124,12 @@ class TestRoleRepository:
 
         assert len(result) == 3
         assert all(isinstance(role, Role) for role in result)
+
+    async def test_get_admin_id(
+        self,
+        role_repo: RoleRepository,
+        role: Role
+    ):
+        result = await role_repo.get_admin_id()
+
+        assert role.id == result
