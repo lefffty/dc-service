@@ -3,6 +3,11 @@ from typing import Optional
 from pydantic import BaseModel, Field
 
 
+
+class AlternativeResponse(BaseModel):
+    pass
+
+
 class AlternativeCreate(BaseModel):
     name: str           = Field(description="Название альтернативы")
     city: str           = Field(description="Название города")
