@@ -4,16 +4,26 @@ import numpy as np
 
 from app.models.criterion import CriterionType
 from app.models.linguistic_evaluation import LinguisticEvaluation
+from app.models.calculation_run import CalculationRunStatus
 from app.schemas.calculation_result import CalculationResultCreate
+from app.schemas.calculation_run import CalculationRunCreate
 from app.repositories.project import ProjectRepository
 from app.repositories.calculation_result import CalculationResultRepository
+from app.repositories.calculation_run import CalculationRunRepository
 from app.repositories.alternative import AlternativeRepository
 
 
 class FuzzyTopsisService:
-    def __init__(self, project_repo: ProjectRepository, alternative_repo: AlternativeRepository, calc_result_repo: CalculationResultRepository):
+    def __init__(
+        self, 
+        project_repo: ProjectRepository, 
+        alternative_repo: AlternativeRepository, 
+        calc_result_repo: CalculationResultRepository, 
+        calc_run_repo: CalculationRunRepository
+    ):
         self._project_repo = project_repo
         self._alternative_repo = alternative_repo
+        self._calc_run_repo = calc_run_repo
         self._calc_result_repo = calc_result_repo
 
     def _form_criterion_weights(self, criterion_evaluations: List[LinguisticEvaluation]) -> np.ndarray: 
@@ -66,7 +76,7 @@ class FuzzyTopsisService:
         )
         return np.max(d, axis=1)
     
-    async def evaluate(self, project_id: int) -> List[dict]:
+    async def evaluate(self, project_id: int, requester_id: int) -> List[dict]:
         criterion_evaluations = await self._project_repo.get_criterion_weights(project_id)
 
         weights = self._form_criterion_weights(criterion_evaluations)
@@ -93,9 +103,15 @@ class FuzzyTopsisService:
 
         ranking = np.argsort(closeness_coefficients)[::-1]
 
+        data = CalculationRunCreate(project_id=project_id, user_id=requester_id, status=CalculationRunStatus.COMPLETE)
+
+        created_run = await self._calc_run_repo.create(data)
+
+        run_id = created_run.id
+
         calc_results = [
             {
-                "project_id": project_id,
+                "run_id": run_id,
                 "alternative_id": alternative_ids[index],
                 "cc_score": closeness_coefficients[index],
                 "d_minus": d_minus[index],

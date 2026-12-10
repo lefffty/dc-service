@@ -35,6 +35,10 @@ from .alternative import (
 )
 from .alternative_criterion import AlternativeCriterionFactory
 from .calculation_result import CalculationResultFactory, CalculationResultCreateFactory
+from .calculation_run import (
+    CalculationRunFactory,
+    CalculationRunCreateFactory,
+)
 from .company import (
     CompanyFactory,
     CompanyCreateFactory,

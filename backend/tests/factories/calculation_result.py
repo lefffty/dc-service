@@ -7,7 +7,7 @@ from app.models import CalculationResult
 from app.schemas.calculation_result import CalculationResultCreate
 
 from tests.factories.alternative import AlternativeFactory
-from tests.factories.project import ProjectFactory
+from tests.factories.calculation_run import CalculationRunFactory
 
 
 class CalculationResultFactory(SQLAlchemyModelFactory):
@@ -18,8 +18,8 @@ class CalculationResultFactory(SQLAlchemyModelFactory):
     d_minus = Faker("pyfloat")
     d_plus = Faker("pyfloat")
     rank = Faker("pyint")
-    calculated_at = Faker("date_time")
-    project = SubFactory(ProjectFactory)
+
+    run = SubFactory(CalculationRunFactory)
     alternative = SubFactory(AlternativeFactory)
 
 

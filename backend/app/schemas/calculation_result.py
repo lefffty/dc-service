@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 
 class CalculationResultCreate(BaseModel):
-    project_id: int     = Field(gt=0, description="Идентификатор проекта")
+    run_id: int         = Field(gt=0, description="Идентификатор прогона")
     alternative_id: int = Field(gt=0, description="Идентификатор альтернативы")
     cc_score: float     = Field(description="CC-оценка альтернативы")
     d_minus: float      = Field(description="Расстояние до антиидеального решения")
@@ -12,7 +12,7 @@ class CalculationResultCreate(BaseModel):
     model_config = {
         "json_schema_extra": {
             "example": {
-                "project_id":       1,
+                "run_id":           1,
                 "alternative_id":   1,
                 "cc_score":         0.75,
                 "d_minus":          0.50,

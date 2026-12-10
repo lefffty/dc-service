@@ -25,6 +25,7 @@ from app.repositories.user import UserRepository
 from app.repositories.project import ProjectRepository
 from app.repositories.alternative import AlternativeRepository
 from app.repositories.calculation_result import CalculationResultRepository
+from app.repositories.calculation_run import CalculationRunRepository
 from app.repositories.linguistic_evaluation import LinguisticEvaluationRepository
 from app.repositories.criterion import CriterionRepository
 from app.repositories.company import CompanyRepository
@@ -38,9 +39,10 @@ from tests.factories import (
     ProjectFactory, 
     CriterionFactory,
     AlternativeFactory,
-    AlternativeCriterionFactory,
+    CalculationRunFactory,
     ProjectAlternativeFactory,
     LinguisticEvaluationFactory,
+    AlternativeCriterionFactory,
     ProjectCriterionEvaluationFactory,
 )
 
@@ -295,6 +297,14 @@ async def alternative_criterion(
 
 
 @pytest_asyncio.fixture
+async def calculation_run(db_session: AsyncSession, project, test_user):
+    _calc_run = CalculationRunFactory(project=project, user=test_user)
+    db_session.add(_calc_run)
+    await db_session.commit()
+    return _calc_run
+
+
+@pytest_asyncio.fixture
 def user_credentials():
     return {
         "username": TEST_EMAIL,
@@ -347,6 +357,11 @@ def role_repo(db_session):
     return RoleRepository(db_session)
 
 
+@pytest_asyncio.fixture
+def calc_run_repo(db_session):
+    return CalculationRunRepository(db_session)
+
+
 @pytest.fixture
 def mock_bcrypt_context():
     mock = MagicMock()
@@ -368,5 +383,5 @@ def auth_service(user_repo, mock_authx, mock_bcrypt_context):
 
 
 @pytest.fixture(autouse=True)
-def topsis_service(project_repo, alternative_repo, calc_result_repo):
-    return FuzzyTopsisService(project_repo, alternative_repo, calc_result_repo)
+def topsis_service(project_repo, alternative_repo, calc_result_repo, calc_run_repo):
+    return FuzzyTopsisService(project_repo, alternative_repo, calc_result_repo, calc_run_repo)

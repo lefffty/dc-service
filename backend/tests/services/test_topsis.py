@@ -1,5 +1,5 @@
 from typing import List
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, patch, Mock
 
 import numpy as np
 import pytest
@@ -334,12 +334,13 @@ class TestFuzzyTopsisService:
         project_alternatives: List[AlternativeFactory],
         project_criterion_evaluations: List[ProjectCriterionEvaluationFactory],
         alternative_criterion: AlternativeCriterionFactory,
+        test_user,
     ):
-        result = await topsis_service.evaluate(project_id=project.id)
+        requester_id = test_user.id
+        result = await topsis_service.evaluate(project_id=project.id, requester_id=requester_id)
 
         assert isinstance(result, list)
         assert len(result) == 3
-        assert all(r["project_id"] == project.id for r in result)
 
     @pytest.mark.asyncio
     async def test_ranks_are_permutation(
@@ -349,8 +350,10 @@ class TestFuzzyTopsisService:
         project_alternatives: List[AlternativeFactory],
         project_criterion_evaluations: List[ProjectCriterionEvaluationFactory],
         alternative_criterion: AlternativeCriterionFactory,
+        test_user,
     ):
-        result = await topsis_service.evaluate(project_id=project.id)
+        requester_id = test_user.id
+        result = await topsis_service.evaluate(project_id=project.id, requester_id=requester_id)
         ranks = sorted(r["rank"] for r in result)
         assert ranks == list(range(1, len(result) + 1))
 
@@ -362,8 +365,10 @@ class TestFuzzyTopsisService:
         project_alternatives: List[AlternativeFactory],
         project_criterion_evaluations: List[ProjectCriterionEvaluationFactory],
         alternative_criterion: AlternativeCriterionFactory,
+        test_user,
     ):
-        result = await topsis_service.evaluate(project_id=project.id)
+        requester_id = test_user.id
+        result = await topsis_service.evaluate(project_id=project.id, requester_id=requester_id)
         assert [r["rank"] for r in result] == list(range(1, len(result) + 1))
 
     @pytest.mark.asyncio
@@ -374,8 +379,10 @@ class TestFuzzyTopsisService:
         project_alternatives: List[AlternativeFactory],
         project_criterion_evaluations: List[ProjectCriterionEvaluationFactory],
         alternative_criterion: AlternativeCriterionFactory,
+        test_user,
     ):
-        result = await topsis_service.evaluate(project_id=project.id)
+        requester_id = test_user.id
+        result = await topsis_service.evaluate(project_id=project.id, requester_id=requester_id)
 
         for r in result:
             coeff = r["cc_score"]
@@ -404,7 +411,7 @@ class TestEvaluateRanking:
         )
 
     @pytest.mark.asyncio
-    async def test_ranks_alternatives_by_closeness_cost_criteria(self, topsis_service: FuzzyTopsisService):
+    async def test_ranks_alternatives_by_closeness_cost_criteria(self, topsis_service: FuzzyTopsisService, test_user):
         alt_ids = [10, 20, 30]
         weights = np.array([[0.5], [0.5]])     
         criteria_types = np.array([-1, -1])
@@ -413,6 +420,13 @@ class TestEvaluateRanking:
             [[2.0, 2.0, 2.0], [2.0, 2.0, 2.0]],
             [[3.0, 3.0, 3.0], [3.0, 3.0, 3.0]],
         ])
+
+        requester_id = test_user.id
+
+        def _mock_calc_run():
+            obj = Mock()
+            obj.id = 1
+            return obj
 
         with (
             patch.object(topsis_service._project_repo, "get_criterion_weights",
@@ -423,12 +437,12 @@ class TestEvaluateRanking:
             patch.object(topsis_service, "_form_decision_matrix", return_value=matrix),
             patch.object(topsis_service, "_form_criteria_types_array", return_value=criteria_types),
             patch.object(topsis_service._calc_result_repo, "bulk_create", new=AsyncMock(return_value=[])),
+            patch.object(topsis_service._calc_run_repo, "create", new=AsyncMock(return_value=_mock_calc_run()))
         ):
-            result = await topsis_service.evaluate(project_id=42)
+            result = await topsis_service.evaluate(project_id=42, requester_id=requester_id)
 
         assert [r["alternative_id"] for r in result] == [10, 20, 30]
         assert [r["rank"] for r in result] == [1, 2, 3]
-        assert all(r["project_id"] == 42 for r in result)
 
         np.testing.assert_allclose(
             [r["cc_score"] for r in result], [1.0, 0.25, 0.0]
@@ -442,7 +456,7 @@ class TestEvaluateRanking:
             )
 
     @pytest.mark.asyncio
-    async def test_ranks_with_mixed_criteria_types(self, topsis_service: FuzzyTopsisService):
+    async def test_ranks_with_mixed_criteria_types(self, topsis_service: FuzzyTopsisService, test_user):
         alt_ids = [10, 20, 30]
         weights = np.array([[0.5], [0.5]])
         criteria_types = np.array([1, -1])
@@ -452,6 +466,13 @@ class TestEvaluateRanking:
             [[1.0, 1.0, 1.0], [3.0, 3.0, 3.0]],
         ])
 
+        requester_id = test_user.id
+
+        def _mock_calc_run():
+            obj = Mock()
+            obj.id = 1
+            return obj
+
         with (
             patch.object(topsis_service._project_repo, "get_criterion_weights",
                          new=AsyncMock(return_value=[])),
@@ -460,16 +481,17 @@ class TestEvaluateRanking:
             patch.object(topsis_service, "_form_criterion_weights", return_value=weights),
             patch.object(topsis_service, "_form_decision_matrix", return_value=matrix),
             patch.object(topsis_service, "_form_criteria_types_array", return_value=criteria_types),
-            patch.object(topsis_service._calc_result_repo, "bulk_create", new=AsyncMock(return_value=[]))
+            patch.object(topsis_service._calc_result_repo, "bulk_create", new=AsyncMock(return_value=[])),
+            patch.object(topsis_service._calc_run_repo, "create", new=AsyncMock(return_value=_mock_calc_run()))
         ):
-            result = await topsis_service.evaluate(project_id=1)
+            result = await topsis_service.evaluate(project_id=1, requester_id=requester_id)
 
         assert [r["alternative_id"] for r in result] == [20, 10, 30]
         coeffs = [r["cc_score"] for r in result]
         assert coeffs[0] > coeffs[1] > coeffs[2]
 
     @pytest.mark.asyncio
-    async def test_result_structure_and_invariants(self, topsis_service: FuzzyTopsisService):
+    async def test_result_structure_and_invariants(self, topsis_service: FuzzyTopsisService, test_user):
         rng = np.random.default_rng(0)
         n_alt, n_crit = 4, 3
         alt_ids = list(range(100, 100 + n_alt))
@@ -477,6 +499,12 @@ class TestEvaluateRanking:
         criteria_types = np.array([1, -1, 1])
         matrix = rng.random((n_alt, n_crit, 3)) + 0.1
 
+        requester_id = test_user.id
+
+        def _mock_calc_run():
+            obj = Mock()
+            obj.id = 1
+            return obj
 
         with (
             patch.object(topsis_service._project_repo, "get_criterion_weights",
@@ -486,13 +514,14 @@ class TestEvaluateRanking:
             patch.object(topsis_service, "_form_criterion_weights", return_value=weights),
             patch.object(topsis_service, "_form_decision_matrix", return_value=matrix),
             patch.object(topsis_service, "_form_criteria_types_array", return_value=criteria_types),
-            patch.object(topsis_service._calc_result_repo, "bulk_create", new=AsyncMock(return_value=[]))
+            patch.object(topsis_service._calc_result_repo, "bulk_create", new=AsyncMock(return_value=[])),
+            patch.object(topsis_service._calc_run_repo, "create", new=AsyncMock(return_value=_mock_calc_run()))
         ):
-            result = await topsis_service.evaluate(project_id=7)
+            result = await topsis_service.evaluate(project_id=7, requester_id=requester_id)
 
         assert len(result) == n_alt
 
-        required = {"project_id", "alternative_id", "cc_score",
+        required = {"alternative_id", "run_id", "cc_score",
                     "rank", "d_plus", "d_minus"}
         for r in result:
             assert set(r.keys()) == required
