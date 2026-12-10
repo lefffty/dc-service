@@ -1,9 +1,11 @@
 from typing import Optional, List
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, func
+from sqlalchemy import select, update, func, exists
 
 from app.models.company import Company
+from app.models.project import Project
+from app.models.user import User
 from app.schemas.company import CompanyCreate, CompanyUpdate
 
 
@@ -18,6 +20,14 @@ class CompanyRepository:
         )
         result = await self._db.execute(stmt)
         return result.scalar_one()
+
+    async def get_by_name(self, name: str) -> Optional[Company]:
+        stmt = (
+            select(Company)
+            .where(Company.name == name)
+        )
+        result = await self._db.execute(stmt)
+        return result.scalar_one_or_none()
 
     async def get_by_id(self, company_id: int) -> Optional[Company]:
         stmt = (
@@ -65,3 +75,13 @@ class CompanyRepository:
         )
         results = await self._db.execute(stmt)
         return list(results.scalars().all())
+
+    async def has_projects(self, company_id: int) -> bool:
+        stmt = select(exists().where(Project.company_id == company_id))
+        result = await self._db.execute(stmt)
+        return result.scalar_one()
+
+    async def has_users(self, company_id: int) -> bool:
+        stmt = select(exists().where(User.company_id == company_id))
+        result = await self._db.execute(stmt)
+        return result.scalar_one()

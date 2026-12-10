@@ -109,4 +109,24 @@ class TestCompanyRepository:
 
         assert len(result) == 3
         assert all(isinstance(company, Company) for company in result)
-    
+
+    async def test_get_by_name(self, company_repo: CompanyRepository, company):
+        name = company.name
+
+        result = await company_repo.get_by_name(name)
+
+        assert company.id == result.id
+
+    async def test_has_projects(self, company_repo: CompanyRepository, company, projects):
+        company_id = company.id
+        
+        result = await company_repo.has_projects(company_id)
+
+        assert result
+
+    async def test_has_users(self, company_repo: CompanyRepository, company, users):
+        company_id = company.id
+
+        result = await company_repo.has_users(company_id)
+
+        assert result
