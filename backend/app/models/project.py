@@ -11,11 +11,11 @@ class Project(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String(ProjectConsts.NAME_LENGTH), nullable=False)
     created_at = Column(DateTime, nullable=False, default=func.now())
-    updated_at = Column(DateTime, nullable=True, onupdate=func.now())
+    updated_at = Column(DateTime, onupdate=func.now())
     company_id: int = Column(ForeignKey("company.id"), nullable=False)
 
     company = relationship("Company", back_populates="projects")
-    calculation_results = relationship("CalculationResult", back_populates="project")
+    calculation_runs = relationship("CalculationRun", back_populates="project", cascade="all, delete-orphan")
     criterion_evaluations = relationship(
         "ProjectCriterionEvaluation",
         back_populates="project",

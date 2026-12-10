@@ -24,6 +24,7 @@ class User(Base):
 
     role = relationship("Role", back_populates="users")
     company = relationship("Company", back_populates="users")
+    calculation_runs = relationship("CalculationRun", back_populates="user", cascade="all, delete-orphan")
 
     @validates("email")
     def validate_email(self, _, value: str):

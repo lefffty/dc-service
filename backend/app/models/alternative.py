@@ -16,7 +16,7 @@ class Alternative(Base):
     latitude =      Column(Float(precision=24), nullable=False, comment="Широта")
     longitude =     Column(Float(precision=24), nullable=False, comment="Долгота")
     created_at =    Column(DateTime, default=func.now(), comment="Дата и время создания")
-    updated_at =    Column(DateTime, default=func.now(), onupdate=func.now(), comment="Дата и время последнего обновления данных")
+    updated_at =    Column(DateTime, onupdate=func.now(), comment="Дата и время последнего обновления данных")
 
     calculation_results = relationship("CalculationResult", back_populates="alternative")
     alternative_criteria = relationship("AlternativeCriterion", back_populates="alternative")

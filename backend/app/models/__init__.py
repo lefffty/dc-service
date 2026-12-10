@@ -13,6 +13,7 @@ __all__ = [
     "ProjectAlternative",
     "TokenBlockList",
     "CriterionType",
+    "CalculationRun",
 ]
 
 from .alternative import Alternative
@@ -28,3 +29,4 @@ from .project_criterion_evaluation import ProjectCriterionEvaluation
 from .role import Role
 from .token_blocklist import TokenBlockList
 from .user import User
+from .calculation_run import CalculationRun
