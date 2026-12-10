@@ -13,6 +13,10 @@ from sqlalchemy.ext.asyncio import (AsyncSession, async_sessionmaker,
 
 import tests.factories as factories_module
 from app.core import get_settings
+from app.api.dependencies import (
+    get_requester_id,
+    get_admin_id,
+)
 from app.db.session import get_session
 from app.main import app
 from app.models import Base
@@ -85,7 +89,15 @@ async def client(db_session):
     async def _override_get_session():
         yield db_session
 
+    def _override_require_admin():
+        return 1
+
+    def _override_require_auth():
+        return 1
+
     app.dependency_overrides[get_session] = _override_get_session
+    app.dependency_overrides[get_admin_id] = _override_require_admin
+    app.dependency_overrides[get_requester_id] = _override_require_auth
 
     transport = httpx.ASGITransport(app=app)
 
@@ -139,12 +151,21 @@ async def companies(db_session):
     await db_session.commit()
     return companies
 
+
 @pytest_asyncio.fixture
 async def role(db_session, company):
-    _role = RoleFactory()
+    _role = RoleFactory(name="admin")
     db_session.add(_role)
     await db_session.commit()
     return _role
+
+
+@pytest_asyncio.fixture
+async def users(db_session, company, role):
+    _users = UserFactory.build_batch(3, company=company, role=role)
+    db_session.add_all(_users)
+    await db_session.commit()
+    return _users
 
 
 @pytest_asyncio.fixture

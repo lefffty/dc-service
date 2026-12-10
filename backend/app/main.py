@@ -6,6 +6,7 @@ from uuid import uuid4
 from fastapi import FastAPI, Request, Response
 
 from app.api.v1.auth import router as auth_router
+from app.api.v1.company import router as company_router
 from app.core.auth import register_auth_headers
 from app.core.logging_config import request_id_var, setup_logger
 from app.db.init import init_db
@@ -23,6 +24,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(auth_router)
+app.include_router(company_router)
 
 
 @app.middleware("http")

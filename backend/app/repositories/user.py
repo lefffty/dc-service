@@ -1,5 +1,7 @@
 import logging
 
+from typing import Optional
+
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -14,43 +16,31 @@ class UserRepository:
         self._session = session
 
     async def get_count(self):
-        async with self._session.begin():
-            stmt = select(func.count()).select_from(User)
-            result = await self._session.execute(stmt)
+        stmt = select(func.count()).select_from(User)
+        result = await self._session.execute(stmt)
         return result.scalars().first()
 
-    async def get_by_id(self, user_id: int) -> User | None:
-        async with self._session.begin():
-            stmt = (
-                select(User)
-                .where(User.id == user_id)
-                .options(
-                    selectinload(User.company),
-                    selectinload(User.role),
-                )
+    async def get_by_id(self, user_id: int) -> Optional[User]:
+        stmt = (
+            select(User)
+            .where(User.id == user_id)
+            .options(
+                selectinload(User.company),
+                selectinload(User.role),
             )
-            result = await self._session.execute(stmt)
+        )
+        result = await self._session.execute(stmt)
         return result.scalars().first()
 
-    async def get_by_email(self, email: str) -> User | None:
-        async with self._session.begin():
-            try:
-                stmt = select(User).where(User.email == email).options(selectinload(User.role))
-                result = await self._session.execute(stmt)
-            except Exception as e:
-                logger.exception("Произошла ошибка БД при извлечении пользователя")
-                raise e
+    async def get_by_email(self, email: str) -> Optional[User]:
+        stmt = select(User).where(User.email == email).options(selectinload(User.role))
+        result = await self._session.execute(stmt)
         return result.scalars().first()
 
     async def create(
         self,
         user: User
     ) -> User:
-        try:
-            self._session.add(user)
-            await self._session.commit()
-            logger.info("Создан пользователь с id=%d", user.id)
-            return user
-        except Exception as e:
-            logger.exception("Произошла ошибка БД при создании пользователя %s", user.email)
-            raise e
+        self._session.add(user)
+        await self._session.commit()
+        return user

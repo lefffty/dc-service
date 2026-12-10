@@ -1,4 +1,8 @@
+from unittest.mock import patch
+
 from fastapi import status
+
+from app.repositories.user import UserRepository
 
 from tests.conftest import TEST_EMAIL
 from tests.factories.user import UserRegisterFactory
@@ -99,15 +103,16 @@ class TestAuthenticationEndpoints:
         assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
     async def test_me_success(self, client, test_user, user_credentials):
-        response = await client.post(
-            "/auth/login",
-            data=user_credentials,
-        )
-        token = response.json()["access_token"]
+        with patch.object(UserRepository, "get_by_id", return_value=test_user):
+            response = await client.post(
+                "/auth/login",
+                data=user_credentials,
+            )
+            token = response.json()["access_token"]
 
-        response = await client.get(
-            "/auth/me",
-            headers={"Authorization": f"Bearer {token}"},
-        )
+            response = await client.get(
+                "/auth/me",
+                headers={"Authorization": f"Bearer {token}"},
+            )
 
-        assert response.status_code == status.HTTP_200_OK
+            assert response.status_code == status.HTTP_200_OK

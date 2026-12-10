@@ -4,7 +4,7 @@ from fastapi import HTTPException, status
 from fastapi.routing import APIRouter
 
 from app.api.dependencies import (CryptContextDependency, DatabaseDependency,
-                                  LoginDependency, TokenPayloadDependency)
+                                  LoginDependency, TokenPayloadDependency, RequireAuth)
 from app.core.auth import auth
 from app.core.exceptions import AuthorizationException
 from app.repositories.token_blocklist import TokenBlockListRepository
@@ -79,7 +79,11 @@ async def signup(user_register: UserRegister, db: DatabaseDependency, bcrypt_con
             detail=str(e),
         )
     user_id = user.id
-    logger.info("Пользователь с id=%d успешно зарегистрировался в системе", user_id, extra={"user_id": user_id})
+    logger.info(
+        "Пользователь с id=%d успешно зарегистрировался в системе", 
+        user_id, 
+        extra={"user_id": user_id}
+    )
     return user
 
 
@@ -88,17 +92,12 @@ async def signup(user_register: UserRegister, db: DatabaseDependency, bcrypt_con
     status_code=status.HTTP_200_OK,
     response_model=UserMe
 )
-async def me(token: TokenPayloadDependency, db: DatabaseDependency):
-    if not token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-        )
+async def me(db: DatabaseDependency, requester_id: RequireAuth):
     user_repo = UserRepository(db)
-    user_id = int(token.sub)
-    user = await user_repo.get_by_id(user_id)
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-        )
-    logger.info("Пользователь с id=%d успешно получил информацию о своем профиле", user.id, extra={"user_id": user.id})
+    user = await user_repo.get_by_id(requester_id)
+    logger.info(
+        "Пользователь с id=%d успешно получил информацию о своем профиле", 
+        user.id, 
+        extra={"user_id": requester_id}
+    )
     return user
