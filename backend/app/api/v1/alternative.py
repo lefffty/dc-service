@@ -54,3 +54,4 @@ async def delete_alternative(alternative_id: int, db: DatabaseDependency, reques
         alternative_id, requester_id,
         extra={"user_id": requester_id},
     )
+    return None

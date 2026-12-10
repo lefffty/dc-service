@@ -46,6 +46,7 @@ class CriterionRepository:
         if not evaluation:
             return False
         await self._db.delete(evaluation)
+        await self._db.commit()
         return True
 
     async def get_by_id(self, criterion_id: int) -> Optional[Criterion]:

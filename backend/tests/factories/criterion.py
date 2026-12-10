@@ -24,4 +24,4 @@ class CriterionCreateFactory(ModelFactory[CriterionCreate]):
 class CriterionUpdateFactory(ModelFactory[CriterionUpdate]):
     __model__ = CriterionUpdate
 
-    type = CriterionType.COST
+    type = CriterionType.COST.value
