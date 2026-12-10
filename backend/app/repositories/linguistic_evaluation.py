@@ -54,6 +54,7 @@ class LinguisticEvaluationRepository:
         if not evaluation:
             return False
         await self._db.delete(evaluation)
+        await self._db.commit()
         return True
 
     async def list(self, limit: int = 100, offset: int = 0) -> List[LinguisticEvaluation]:
