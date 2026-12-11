@@ -52,3 +52,41 @@ class TestCriterionEndpoints:
         
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert response.json()["detail"] == "Критерия не существует"
+
+    async def test_get_criterions_success(self, client, criterions):
+        response = await client.get("/criterions/")
+        
+        assert response.status_code == status.HTTP_200_OK, response.json()
+        data = response.json()
+        
+        assert len(data) == 3
+        assert "name" in data[0]
+        assert "type" in data[0]
+        
+    async def test_get_criterions_pagination(self, client, criterions):
+        response = await client.get("/criterions/?limit=2&offset=1")
+        
+        assert response.status_code == status.HTTP_200_OK
+        data = response.json()
+        assert len(data) == 2
+        
+        expected_ids = [c.id for c in criterions[1:3]]
+        result_ids = [item["id"] for item in data]
+        assert result_ids == expected_ids
+
+    async def test_get_criterion_success(self, client, criterions):
+        target_criterion = criterions[0]
+        
+        response = await client.get(f"/criterions/{target_criterion.id}")
+        
+        assert response.status_code == status.HTTP_200_OK
+        data = response.json()
+        
+        assert data["id"] == target_criterion.id
+        assert data["name"] == target_criterion.name
+
+    async def test_get_criterion_not_found(self, client):
+        response = await client.get("/criterions/9999")
+        
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert response.json()["detail"] == "Критерия не существует"
