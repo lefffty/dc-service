@@ -8,6 +8,8 @@ class ProjectConsts:
 
 class RoleConsts:
     NAME_LENGTH = 50
+    SLUG_LENGTH = 50
+    ADMIN_SLUG = "admin"
 
 
 class UserConsts:

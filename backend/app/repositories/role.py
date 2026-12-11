@@ -3,6 +3,7 @@ from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update, func, exists
 
+from app.core.constants import RoleConsts
 from app.models.role import Role
 from app.models.user import User
 from app.schemas.role import RoleCreate, RoleUpdate
@@ -32,6 +33,14 @@ class RoleRepository:
         stmt = (
             select(Role)
             .where(Role.name == name)
+        )
+        result = await self._db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_by_slug(self, slug: str) -> Optional[Role]:
+        stmt = (
+            select(Role)
+            .where(Role.slug == slug)
         )
         result = await self._db.execute(stmt)
         return result.scalar_one_or_none()
@@ -78,7 +87,7 @@ class RoleRepository:
     async def get_admin_id(self) -> Optional[int]:
         stmt = (
             select(Role.id)
-            .where(Role.name == "admin")
+            .where(Role.slug == RoleConsts.ADMIN_SLUG)
         )
         result = await self._db.execute(stmt)
         return result.scalars().first()

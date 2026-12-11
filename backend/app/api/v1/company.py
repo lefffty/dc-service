@@ -5,26 +5,23 @@ from fastapi import HTTPException, APIRouter, Query, status
 
 from app.api.dependencies import DatabaseDependency, RequireAdmin
 from app.repositories.company import CompanyRepository
-from app.schemas.company import CompanyResponse, CompanyCreate, CompanyUpdate
+from app.schemas.company import CompanyResponse, CompanyCreate, CompanyUpdate, CompanyShortResponse
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/company", tags=["company"])
 
 
-@router.get("/", response_model=List[CompanyResponse], status_code=status.HTTP_200_OK)
+@router.get("/", response_model=List[CompanyShortResponse], status_code=status.HTTP_200_OK)
 async def get_companies(
     db: DatabaseDependency, 
-    requester_id: RequireAdmin, 
     limit: int = Query(default=100), 
     offset: int = Query(default=0)
 ):
     repo = CompanyRepository(db)
     companies = await repo.list(limit, offset)
     logger.info(
-        "Был запрошен список зарегистрированных в системе компаний пользователем requester_id=%d",
-        requester_id,
-        extra={"user_id": requester_id}
+        "Был запрошен публичный список компаний"
     )
     return companies
 

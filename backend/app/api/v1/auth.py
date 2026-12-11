@@ -8,6 +8,7 @@ from app.api.dependencies import (CryptContextDependency, DatabaseDependency,
 from app.core.auth import auth
 from app.core.exceptions import AuthorizationException
 from app.repositories.token_blocklist import TokenBlockListRepository
+from app.repositories.role import RoleRepository
 from app.repositories.user import UserRepository
 from app.schemas.auth import UserMe, UserRegister, UserResponse
 from app.services.auth import AuthService
@@ -69,6 +70,13 @@ async def logout(payload: TokenPayloadDependency, db: DatabaseDependency):
     response_model=UserResponse
 )
 async def signup(user_register: UserRegister, db: DatabaseDependency, bcrypt_context: CryptContextDependency):
+    admin_role_id = await RoleRepository(db).get_admin_id()
+    if user_register.role_id == admin_role_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Нельзя зарегистрировать пользователя с ролью администратора",
+        )
+
     user_repo = UserRepository(db)
     service = AuthService(user_repo, bcrypt_context, auth)
     try:

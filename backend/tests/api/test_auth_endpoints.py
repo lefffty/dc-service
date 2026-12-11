@@ -65,7 +65,14 @@ class TestAuthenticationEndpoints:
         assert response.status_code == status.HTTP_204_NO_CONTENT
 
     async def test_register_success(self, client, company, role):
-        user_register = UserRegisterFactory.build(role_id=role.id, company_id=company.id)
+        response = await client.post(
+            "/role/",
+            json={"name": "Аналитик", "slug": "analyst"},
+        )
+        user_register = UserRegisterFactory.build(
+            role_id=response.json()["id"],
+            company_id=company.id,
+        )
 
         response = await client.post(
             "/auth/signup",
@@ -73,6 +80,15 @@ class TestAuthenticationEndpoints:
         )
 
         assert response.status_code == status.HTTP_201_CREATED
+
+    async def test_register_rejects_admin_role(self, client, company, role):
+        role.name = "Platform Administrator"
+        user_register = UserRegisterFactory.build(role_id=role.id, company_id=company.id)
+
+        response = await client.post("/auth/signup", json=user_register.model_dump())
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["detail"] == "Нельзя зарегистрировать пользователя с ролью администратора"
 
     async def test_register_invalid_email(self, client, company, role, test_user):
         user_register = UserRegisterFactory.build(

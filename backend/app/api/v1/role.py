@@ -15,16 +15,13 @@ router = APIRouter(prefix="/role", tags=["role"])
 @router.get("/", status_code=status.HTTP_200_OK, response_model=List[RoleResponse])
 async def get_roles(
     db: DatabaseDependency, 
-    requester_id: RequireAdmin, 
     limit: int = Query(default=100), 
     offset: int = Query(default=0)
 ):
     repo = RoleRepository(db)
     roles = await repo.list(limit, offset)
     logger.info(
-        "Был запрошен список ролей пользователей: requester_id=%d",
-        requester_id,
-        extra={"user_id": requester_id},
+        "Был запрошен публичный список ролей пользователей"
     )
     return roles
 
@@ -51,11 +48,15 @@ async def get_role(role_id: int, db: DatabaseDependency, requester_id: RequireAd
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=RoleResponse)
 async def create_role(data: RoleCreate, db: DatabaseDependency, requester_id: RequireAdmin):
     repo = RoleRepository(db)
-
     if await repo.get_by_name(data.name):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Роль с таким названием уже существует"
+        )
+    if await repo.get_by_slug(data.slug):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Роль с такой меткой уже существует"
         )
 
     created = await repo.create(data)
@@ -76,10 +77,22 @@ async def create_role(data: RoleCreate, db: DatabaseDependency, requester_id: Re
 async def update_role(role_id: int, data: RoleUpdate, db: DatabaseDependency, requester_id: RequireAdmin):
     repo = RoleRepository(db)
 
-    if not await repo.get_by_id(role_id):
+    role = await repo.get_by_id(role_id)
+    if not role:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Роли не существует"
+        )
+
+    if data.name and data.name != role.name and await repo.get_by_name(data.name):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Роль с таким названием уже существует"
+        )
+    if data.slug and data.slug != role.slug and await repo.get_by_slug(data.slug):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Роль с такой меткой уже существует"
         )
 
     updated = await repo.update(role_id, data)

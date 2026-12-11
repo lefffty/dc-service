@@ -16,6 +16,7 @@ class TestCompanyEndpoints:
         data = response.json()
         assert len(data) == 3
         assert data[0]["name"] is not None
+        assert set(data[0]) == {"id", "name"}
 
     async def test_get_company_success(self, client, company, projects: List[ProjectFactory]):
         response = await client.get(f"/company/{company.id}")

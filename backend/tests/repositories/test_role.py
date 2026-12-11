@@ -54,12 +54,21 @@ class TestRoleRepository:
         instance = await role_repo.get_by_name("invalid_role_name")
         assert not instance
 
+    async def test_get_by_slug_returns_instance(self, role_repo: RoleRepository, roles: List[Role]):
+        target_role = roles[0]
+
+        instance = await role_repo.get_by_slug(target_role.slug)
+
+        assert instance
+        assert instance.id == target_role.id
+
     async def test_create(self, role_repo: RoleRepository):
         data = RoleCreateFactory.build()
         role = await role_repo.create(data)
         
         assert role
         assert role.name == data.name
+        assert role.slug == data.slug
         assert await role_repo.count() == 1
 
     async def test_update(
@@ -68,13 +77,14 @@ class TestRoleRepository:
         roles: List[RoleFactory]
     ):
         role_id = roles[0].id
-        data = RoleUpdateFactory.build(name="superadmin")
+        data = RoleUpdateFactory.build(name="superadmin", slug="super-admin")
         
         updated_role = await role_repo.update(role_id, data)
         
         assert updated_role
         assert updated_role.id == role_id
         assert updated_role.name == "superadmin"
+        assert updated_role.slug == "super-admin"
 
     async def test_does_not_update_if_data_was_not_provided(
         self, 
@@ -131,6 +141,9 @@ class TestRoleRepository:
         role_repo: RoleRepository,
         role: Role
     ):
+        role.name = "Platform administrator"
+        await role_repo._db.commit()
+
         result = await role_repo.get_admin_id()
 
         assert role.id == result

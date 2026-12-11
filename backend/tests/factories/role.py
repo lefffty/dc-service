@@ -1,4 +1,4 @@
-from factory import Faker
+from factory import Faker, Sequence
 from factory.alchemy import SQLAlchemyModelFactory
 from polyfactory.factories.pydantic_factory import ModelFactory
 
@@ -11,6 +11,7 @@ class RoleFactory(SQLAlchemyModelFactory):
         model = Role
 
     name = Faker("name")
+    slug = Sequence(lambda index: f"role-{index}")
     created_at = Faker("date_time")
     updated_at = Faker("date_time")
 

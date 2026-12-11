@@ -157,7 +157,7 @@ async def companies(db_session):
 
 @pytest_asyncio.fixture
 async def role(db_session, company):
-    _role = RoleFactory(name="admin")
+    _role = RoleFactory(name="admin", slug="admin")
     db_session.add(_role)
     await db_session.commit()
     return _role
