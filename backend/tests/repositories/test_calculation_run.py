@@ -2,6 +2,7 @@ from app.repositories.calculation_run import CalculationRunRepository
 
 from tests.factories import (
     CalculationRunCreateFactory,
+    CalculationRunFactory,
     ProjectFactory,
     UserFactory,
 )
@@ -43,3 +44,14 @@ class TestCalculationRepository:
         await calc_run_repo.bulk_create(data)
 
         assert await calc_run_repo.get_records_count() == 3
+
+    async def test_get_by_id(
+        self,
+        calc_run_repo: CalculationRunRepository,
+        calculation_run: CalculationRunFactory,
+    ):
+        run_id = calculation_run.id
+
+        result = await calc_run_repo.get_by_id(run_id)
+
+        assert result.id == run_id

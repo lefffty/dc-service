@@ -40,6 +40,7 @@ from tests.factories import (
     CriterionFactory,
     AlternativeFactory,
     CalculationRunFactory,
+    CalculationResultFactory,
     ProjectAlternativeFactory,
     LinguisticEvaluationFactory,
     AlternativeCriterionFactory,
@@ -302,6 +303,28 @@ async def calculation_run(db_session: AsyncSession, project, test_user):
     db_session.add(_calc_run)
     await db_session.commit()
     return _calc_run
+
+
+@pytest_asyncio.fixture
+async def calculation_results(
+    db_session: AsyncSession, 
+    calculation_run: CalculationRunFactory, 
+    alternatives: List[AlternativeFactory]
+):
+    instances: List[CalculationResultFactory] = []
+
+    for i, alternative in enumerate(alternatives):
+        instance = CalculationResultFactory(
+            alternative=alternative,
+            run=calculation_run,
+            rank=i + 1,
+        )
+        instances.append(instance)
+
+    db_session.add_all(instances)
+    await db_session.commit()
+
+    return instances
 
 
 @pytest_asyncio.fixture

@@ -12,6 +12,7 @@ from app.api.v1.project import router as project_router
 from app.api.v1.alternative import router as alternative_router
 from app.api.v1.criterion import router as criterion_router
 from app.api.v1.evaluation import router as evaluation_router
+from app.api.v1.calculation import router as calculation_router
 
 from app.core.auth import register_auth_headers
 from app.core.logging_config import request_id_var, setup_logger
@@ -36,6 +37,7 @@ app.include_router(project_router)
 app.include_router(alternative_router)
 app.include_router(criterion_router)
 app.include_router(evaluation_router)
+app.include_router(calculation_router)
 
 
 @app.middleware("http")

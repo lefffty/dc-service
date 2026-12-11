@@ -31,3 +31,26 @@ class CalculationResultRepository:
         self._db.add_all(calc_results)
         await self._db.commit()
         return calc_results
+
+    async def get_by_run_id(self, run_id: int) -> List[CalculationResult]:
+        stmt = (
+            select(CalculationResult)
+            .where(
+                CalculationResult.run_id == run_id, 
+            )
+            .order_by(CalculationResult.id)
+        )
+        results = await self._db.execute(stmt)
+        return results.scalars().all()
+
+    async def get_by_run_id_and_alternative_ids(self, run_id: int, alternative_ids: list[int]) -> List[CalculationResult]:
+        stmt = (
+            select(CalculationResult)
+            .where(
+                CalculationResult.run_id == run_id, 
+                CalculationResult.alternative_id.in_(alternative_ids)
+            )
+            .order_by(CalculationResult.id)
+        )
+        results = await self._db.execute(stmt)
+        return results.scalars().all()

@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, select
@@ -18,6 +18,14 @@ class CalculationRunRepository:
         )
         result = await self._db.execute(stmt)
         return result.scalar_one()
+
+    async def get_by_id(self, run_id: int) -> Optional[CalculationRun]:
+        stmt = (
+            select(CalculationRun)
+            .where(CalculationRun.id == run_id)
+        )
+        result = await self._db.execute(stmt)
+        return result.scalar_one_or_none()
 
     async def create(self, data: CalculationRunCreate) -> CalculationRun:
         calc_run = CalculationRun(**data.model_dump())
