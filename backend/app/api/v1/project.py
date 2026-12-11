@@ -5,6 +5,7 @@ from fastapi import HTTPException, APIRouter, Query, status
 
 from app.repositories.project import ProjectRepository
 from app.repositories.company import CompanyRepository
+from app.repositories.alternative import AlternativeRepository
 from app.api.dependencies import DatabaseDependency, RequireAuth
 from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse
 
@@ -117,3 +118,107 @@ async def delete_project(project_id: int, db: DatabaseDependency, requester_id: 
         extra={"user_id": requester_id}
     )
     return None
+
+
+@router.post("/{project_id}/alternatives/{alternative_id}/add")
+async def add_alternative(project_id: int, alternative_id: int, db: DatabaseDependency, requester_id: RequireAuth):
+    project_repo = ProjectRepository(db)
+
+    if not await project_repo.get_by_id(project_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Проекта не существует"
+        )
+
+    alternative_repo = AlternativeRepository(db)
+
+    if not await alternative_repo.get_by_id(alternative_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Альтернативы не существует"
+        )
+
+    if await project_repo.has_alternative(project_id, alternative_id):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Альтернатива уже добавлена"
+        )
+
+    result = await project_repo.add_alternative(project_id, alternative_id)
+    logger.info(
+        "Была добавлена альтернатива alternative_id=%d к проекту project_id=%d пользователем requester_id=%d",
+        alternative_id, project_id, requester_id,
+        extra={"user_id": requester_id}
+    )
+    return result
+
+
+@router.get("/{project_id}/alternatives")
+async def get_alternatives(project_id: int, db: DatabaseDependency, requester_id: RequireAuth):
+    project_repo = ProjectRepository(db)
+
+    if not await project_repo.get_by_id(project_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Проекта не существует"
+        )
+
+    alternatives = await project_repo.alternatives_list(project_id)
+    logger.info(
+        "Был запрошен список альтернатив для проекта project_id=%d пользоватем requester_id=%d",
+        project_id, requester_id,
+        extra={"user_id": requester_id}
+    )
+    return alternatives
+
+
+@router.delete("/{project_id}/alternatives/{alternative_id}/remove")
+async def remove_alternative(project_id: int, alternative_id: int, db: DatabaseDependency, requester_id: RequireAuth):
+    project_repo = ProjectRepository(db)
+
+    if not await project_repo.get_by_id(project_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Проекта не существует"
+        )
+
+    alternative_repo = AlternativeRepository(db)
+
+    if not await alternative_repo.get_by_id(alternative_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Альтернативы не существует"
+        )
+
+    if not await project_repo.has_alternative(project_id, alternative_id):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Такой связки не существует"
+        )
+
+    result = await project_repo.remove_alternative(project_id, alternative_id)
+    logger.info(
+        "Была удалена альтернатива alternative_id=%d проекта project_id=%d пользователем requester_id=%d",
+        alternative_id, project_id, requester_id,
+        extra={"user_id": requester_id}        
+    )
+    return result
+
+
+@router.get("/{project_id}/criterions/weights")
+async def get_criterion_weights(project_id: int, db: DatabaseDependency, requester_id: RequireAuth):
+    project_repo = ProjectRepository(db)
+
+    if not await project_repo.get_by_id(project_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Проекта не существует"
+        )
+
+    weights = await project_repo.get_criterion_weights(project_id)
+    logger.info(
+        "Был запрошен список весов критериев для проекта project_id=%d пользователем requester_id=%d",
+        project_id, requester_id,
+        extra={"user_id": requester_id}        
+    )
+    return weights

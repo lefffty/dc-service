@@ -5,6 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repositories.project import ProjectRepository
 from app.models.project import Project
+from app.models.project_alternative import ProjectAlternative
+from app.models.alternative import Alternative
 from app.schemas.project import ProjectUpdate
 
 from tests.factories import (
@@ -173,3 +175,101 @@ class TestProjectRepository:
         )
 
         assert len(results) == 3
+
+    async def test_has_alternative_returns_instance(
+        self, 
+        project_repo: ProjectRepository, 
+        project: ProjectFactory,
+        alternatives: List[AlternativeFactory],
+        project_alternatives
+    ):
+        target_alt = alternatives[0]
+        
+        result = await project_repo.has_alternative(project.id, target_alt.id)
+        
+        assert result is not None
+        assert isinstance(result, ProjectAlternative)
+        assert result.project_id == project.id
+        assert result.alternative_id == target_alt.id
+
+    async def test_has_alternative_returns_none(
+        self, 
+        project_repo: ProjectRepository, 
+        project: ProjectFactory,
+        alternatives: List[AlternativeFactory]
+    ):
+        result = await project_repo.has_alternative(project.id, alternatives[0].id)
+        
+        assert result is None
+
+    async def test_add_alternative_success(
+        self, 
+        project_repo: ProjectRepository, 
+        project: ProjectFactory,
+        alternatives: List[AlternativeFactory],
+        db_session
+    ):
+        target_alt = alternatives[0]
+        
+        result = await project_repo.add_alternative(project.id, target_alt.id)
+        
+        assert result is not None
+        assert result.project_id == project.id
+        assert result.alternative_id == target_alt.id
+        
+        db_record = await db_session.get(ProjectAlternative, (project.id, target_alt.id))
+        assert db_record is not None
+
+    async def test_remove_alternative_success(
+        self, 
+        project_repo: ProjectRepository, 
+        project: ProjectFactory,
+        alternatives: List[AlternativeFactory],
+        project_alternatives,
+        db_session
+    ):
+        target_alt = alternatives[0]
+        
+        result = await project_repo.remove_alternative(project.id, target_alt.id)
+        
+        assert result is True
+        
+        db_record = await db_session.get(ProjectAlternative, (project.id, target_alt.id))
+        assert db_record is None
+
+    async def test_remove_alternative_not_found(
+        self, 
+        project_repo: ProjectRepository, 
+        project: ProjectFactory,
+        alternatives: List[AlternativeFactory]
+    ):
+        result = await project_repo.remove_alternative(project.id, alternatives[0].id)
+        
+        assert result is False
+
+    async def test_alternatives_list_success(
+        self, 
+        project_repo: ProjectRepository, 
+        project: ProjectFactory,
+        alternatives: List[AlternativeFactory],
+        project_alternatives
+    ):
+        result = await project_repo.alternatives_list(project.id)
+        
+        assert len(result) == 3
+        assert all(isinstance(alt, Alternative) for alt in result)
+        
+        result_ids = [alt.id for alt in result]
+        expected_ids = [alt.id for alt in alternatives]
+        
+        assert sorted(result_ids) == sorted(expected_ids)
+
+    async def test_alternatives_list_returns_empty_for_project_without_alternatives(
+        self, 
+        project_repo: ProjectRepository, 
+        project: ProjectFactory
+    ):
+        result = await project_repo.alternatives_list(project.id)
+        
+        assert len(result) == 0
+        assert isinstance(result, list)

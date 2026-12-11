@@ -122,3 +122,37 @@ class ProjectRepository:
         )
         result = await self._db.execute(stmt)
         return [row[0] for row in result.all()]
+
+    async def has_alternative(self, project_id: int, alternative_id: int) -> Optional[ProjectAlternative]:
+        stmt = (
+            select(ProjectAlternative)
+            .where(
+                ProjectAlternative.alternative_id == alternative_id,
+                ProjectAlternative.project_id == project_id
+            )
+        )
+        result = await self._db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def add_alternative(self, project_id: int, alternative_id: int) -> ProjectAlternative:
+        instance = ProjectAlternative(project_id=project_id, alternative_id=alternative_id)
+        self._db.add(instance)
+        await self._db.commit()
+        return instance
+
+    async def remove_alternative(self, project_id: int, alternative_id: int):
+        instance = await self.has_alternative(project_id, alternative_id)
+        if not instance:
+            return False
+        await self._db.delete(instance)
+        await self._db.commit()
+        return True
+
+    async def alternatives_list(self, project_id: int) -> List[Alternative]:
+        stmt = (
+            select(Alternative)
+            .join(ProjectAlternative, ProjectAlternative.alternative_id == Alternative.id)
+            .where(ProjectAlternative.project_id == project_id)
+        )
+        results = await self._db.execute(stmt)
+        return results.scalars().all()
