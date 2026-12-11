@@ -1,7 +1,7 @@
 from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, update
+from sqlalchemy import select, func, update, delete
 from sqlalchemy.dialects.postgresql import distinct_on
 
 from app.models import (
@@ -156,3 +156,42 @@ class ProjectRepository:
         )
         results = await self._db.execute(stmt)
         return results.scalars().all()
+
+    async def get_matrix(self, project_id: int) -> list[AlternativeCriterion]:
+        stmt = (
+            select(AlternativeCriterion)
+            .where(AlternativeCriterion.project_id == project_id)
+        )
+        result = await self._db.execute(stmt)
+        return list(result.scalars().all())
+
+    async def update_matrix(self, project_id: int, items: list) -> None:
+        await self._db.execute(
+            delete(AlternativeCriterion).where(AlternativeCriterion.project_id == project_id)
+        )
+        new_records = [
+            AlternativeCriterion(
+                project_id=project_id,
+                alternative_id=item.alternative_id,
+                criterion_id=item.criterion_id,
+                evaluation_id=item.evaluation_id,
+            )
+            for item in items
+        ]
+        self._db.add_all(new_records)
+        await self._db.commit()
+
+    async def update_weights(self, project_id: int, items: list) -> None:
+        await self._db.execute(
+            delete(ProjectCriterionEvaluation).where(ProjectCriterionEvaluation.project_id == project_id)
+        )
+        new_records = [
+            ProjectCriterionEvaluation(
+                project_id=project_id,
+                criterion_id=item.criterion_id,
+                evaluation_id=item.weight_id,
+            )
+            for item in items
+        ]
+        self._db.add_all(new_records)
+        await self._db.commit()

@@ -7,7 +7,7 @@ from app.repositories.project import ProjectRepository
 from app.repositories.company import CompanyRepository
 from app.repositories.alternative import AlternativeRepository
 from app.api.dependencies import DatabaseDependency, RequireAuth
-from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse
+from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse, MatrixUpdate, WeightsUpdate
 
 logger = logging.getLogger(__name__)
 
@@ -222,3 +222,51 @@ async def get_criterion_weights(project_id: int, db: DatabaseDependency, request
         extra={"user_id": requester_id}        
     )
     return weights
+
+
+@router.get("/{project_id}/matrix")
+async def get_project_matrix(project_id: int, db: DatabaseDependency, requester_id: RequireAuth):
+    project_repo = ProjectRepository(db)
+    if not await project_repo.get_by_id(project_id):
+        raise HTTPException(status_code=404, detail="Проекта не существует")
+        
+    matrix = await project_repo.get_matrix(project_id)
+    return matrix
+
+
+@router.put("/{project_id}/matrix")
+async def update_project_matrix(
+    project_id: int, 
+    data: MatrixUpdate, 
+    db: DatabaseDependency, 
+    requester_id: RequireAuth
+):
+    project_repo = ProjectRepository(db)
+    if not await project_repo.get_by_id(project_id):
+        raise HTTPException(status_code=404, detail="Проекта не существует")
+
+    await project_repo.update_matrix(project_id, data.items)
+    logger.info(
+        "Была обновлена матрица оценок для проекта project_id=%d пользователем requester_id=%d",
+        project_id, requester_id, extra={"user_id": requester_id}
+    )
+    return {"status": "success", "message": "Матрица успешно обновлена"}
+
+
+@router.put("/{project_id}/weights")
+async def update_criterion_weights(
+    project_id: int, 
+    data: WeightsUpdate, 
+    db: DatabaseDependency, 
+    requester_id: RequireAuth
+):
+    project_repo = ProjectRepository(db)
+    if not await project_repo.get_by_id(project_id):
+        raise HTTPException(status_code=404, detail="Проекта не существует")
+
+    await project_repo.update_weights(project_id, data.items)
+    logger.info(
+        "Были обновлены веса критериев для проекта project_id=%d пользователем requester_id=%d",
+        project_id, requester_id, extra={"user_id": requester_id}
+    )
+    return {"status": "success", "message": "Веса успешно обновлены"}

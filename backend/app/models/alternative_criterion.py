@@ -36,7 +36,7 @@ class AlternativeCriterion(Base):
     updated_at = Column(
         DateTime,
         onupdate=func.now(),
-        nullable=False,
+        nullable=True,
         comment="Дата и время обновления записи",
     )
 
