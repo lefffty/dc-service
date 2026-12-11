@@ -4,13 +4,13 @@ from fastapi import HTTPException, status
 from fastapi.routing import APIRouter
 
 from app.api.dependencies import (CryptContextDependency, DatabaseDependency,
-                                  LoginDependency, TokenPayloadDependency, RequireAuth)
+                                  LoginDependency, TokenPayloadDependency)
 from app.core.auth import auth
 from app.core.exceptions import AuthorizationException
 from app.repositories.token_blocklist import TokenBlockListRepository
 from app.repositories.role import RoleRepository
 from app.repositories.user import UserRepository
-from app.schemas.auth import UserMe, UserRegister, UserResponse
+from app.schemas.auth import UserRegister, UserResponse
 from app.services.auth import AuthService
 
 logger = logging.getLogger(__name__)
@@ -91,21 +91,5 @@ async def signup(user_register: UserRegister, db: DatabaseDependency, bcrypt_con
         "Пользователь с id=%d успешно зарегистрировался в системе", 
         user_id, 
         extra={"user_id": user_id}
-    )
-    return user
-
-
-@router.get(
-    "/me",
-    status_code=status.HTTP_200_OK,
-    response_model=UserMe
-)
-async def me(db: DatabaseDependency, requester_id: RequireAuth):
-    user_repo = UserRepository(db)
-    user = await user_repo.get_by_id(requester_id)
-    logger.info(
-        "Пользователь с id=%d успешно получил информацию о своем профиле", 
-        user.id, 
-        extra={"user_id": requester_id}
     )
     return user

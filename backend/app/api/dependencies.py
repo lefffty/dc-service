@@ -1,8 +1,8 @@
 import logging
-from typing import Annotated, Callable
+from typing import Annotated
 
 from authx import TokenPayload
-from fastapi import Depends, Request, HTTPException, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from passlib.context import CryptContext
 from sqlalchemy.ext.asyncio import AsyncSession

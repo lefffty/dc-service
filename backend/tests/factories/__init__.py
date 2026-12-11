@@ -6,6 +6,7 @@ __all__ = [
     "CompanyCreateFactory",
     "CompanyUpdateFactory",
     "UserFactory",
+    "UserUpdateFactory",
     "ProjectFactory",
     "RoleFactory",
     "RoleCreateFactory",
@@ -67,4 +68,4 @@ from .role import (
     RoleUpdateFactory,
 )
 from .token_blocklist import TokenBlockListFactory
-from .user import UserFactory
+from .user import UserFactory, UserUpdateFactory

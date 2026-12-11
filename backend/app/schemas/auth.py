@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import BaseModel, EmailStr, Field
 
 from app.schemas.company import CompanyShortResponse
@@ -71,5 +73,21 @@ class UserMe(BaseModel):
                 "id": 1,
                 "name": "company_name",
             }
+        }
+    }
+
+
+class UserUpdate(BaseModel):
+    first_name: Optional[str]   = Field(default=None, description="Имя")
+    middle_name: Optional[str]  = Field(default=None, description="Отчество")
+    last_name: Optional[str]    = Field(default=None, description="Фамилия")
+    email: Optional[str]        = Field(default=None, description="Электронная почта пользователя")
+
+    model_config = {
+        "json_schema_extra": {
+            "email": "pablo@example.com",
+            "first_name": "Pavel",
+            "middle_name": "Andreevich",
+            "last_name": "Sherepa",
         }
     }
