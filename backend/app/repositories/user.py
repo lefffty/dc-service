@@ -64,5 +64,6 @@ class UserRepository:
             return None
             
         await self._db.flush()
+        await self._db.commit()
 
         return await self.get_by_id(updated_id)

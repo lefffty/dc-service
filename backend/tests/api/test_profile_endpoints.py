@@ -35,7 +35,8 @@ class TestProfileEndpoints:
         
         test_user.first_name = "НовоеИмя"
 
-        with patch.object(UserRepository, "update", new_callable=AsyncMock) as mock_update:
+        with patch.object(UserRepository, "get_by_id", return_value=test_user), \
+             patch.object(UserRepository, "update", new_callable=AsyncMock) as mock_update:
             mock_update.return_value = test_user
             
             response = await client.patch("/profile/update", json=payload)
@@ -46,7 +47,8 @@ class TestProfileEndpoints:
     async def test_update_profile_empty_data(self, client: AsyncClient, test_user):
         payload = {}
         
-        with patch.object(UserRepository, "update", new_callable=AsyncMock) as mock_update:
+        with patch.object(UserRepository, "get_by_id", return_value=test_user), \
+             patch.object(UserRepository, "update", new_callable=AsyncMock) as mock_update:
             mock_update.return_value = test_user
             
             response = await client.patch("/profile/update", json=payload)
@@ -56,3 +58,21 @@ class TestProfileEndpoints:
             mock_update.assert_called_once()
             args, _ = mock_update.call_args
             assert args[1].model_dump(exclude_unset=True) == {}
+
+    async def test_update_profile_rejects_invalid_email(self, client: AsyncClient):
+        response = await client.patch(
+            "/profile/update",
+            json={"email": "not-an-email"},
+        )
+
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+    async def test_update_profile_rejects_duplicate_email(self, client: AsyncClient, test_user):
+        with patch.object(UserRepository, "get_by_id", return_value=test_user), \
+             patch.object(UserRepository, "get_by_email", return_value=test_user):
+            response = await client.patch(
+                "/profile/update",
+                json={"email": "already-used@example.com"},
+            )
+
+        assert response.status_code == status.HTTP_409_CONFLICT

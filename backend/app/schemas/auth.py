@@ -81,7 +81,7 @@ class UserUpdate(BaseModel):
     first_name: Optional[str]   = Field(default=None, description="Имя")
     middle_name: Optional[str]  = Field(default=None, description="Отчество")
     last_name: Optional[str]    = Field(default=None, description="Фамилия")
-    email: Optional[str]        = Field(default=None, description="Электронная почта пользователя")
+    email: Optional[EmailStr]   = Field(default=None, description="Электронная почта пользователя")
 
     model_config = {
         "json_schema_extra": {

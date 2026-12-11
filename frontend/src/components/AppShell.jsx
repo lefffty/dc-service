@@ -17,6 +17,7 @@ import {
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import {Link as RouterLink, useLocation} from "react-router-dom";
 import {useAuth} from "../contexts/useAuth.js";
 import {useState} from "react";
@@ -61,6 +62,10 @@ const AppShell = ({children}) => {
                         DC <Box component="span" sx={{color: "#91f3e4"}}>SERVICE</Box>
                     </Typography>
                     <Chip
+                        component={RouterLink}
+                        to="/profile"
+                        clickable
+                        aria-label="Открыть профиль"
                         avatar={<Avatar sx={{bgcolor: "#ffd166", color: "#25304a", fontWeight: 800}}>{initials || "П"}</Avatar>}
                         label={fullName || user?.email || "Пользователь"}
                         sx={{
@@ -92,6 +97,9 @@ const AppShell = ({children}) => {
                     </Button>
                     <Button color="inherit" size="small" startIcon={<LocationOnRoundedIcon/>} disabled>
                         Локации
+                    </Button>
+                    <Button component={RouterLink} to="/profile" color="inherit" size="small" startIcon={<PersonRoundedIcon/>}>
+                        Профиль
                     </Button>
                 </Box>
             </AppBar>
@@ -146,6 +154,27 @@ const AppShell = ({children}) => {
                             primary="Справочник локаций"
                             secondary="Скоро"
                             slotProps={{primary: {sx: {fontWeight: 600}}}}
+                        />
+                    </ListItemButton>
+                    <ListItemButton
+                        component={RouterLink}
+                        to="/profile"
+                        selected={location.pathname === "/profile"}
+                        sx={{
+                            borderRadius: 2,
+                            py: 1.25,
+                            mt: .5,
+                            color: location.pathname === "/profile" ? "#5141ca" : "#65718a",
+                            "&.Mui-selected": {backgroundColor: "#eeecff"},
+                            "&.Mui-selected:hover": {backgroundColor: "#e5e2ff"},
+                        }}
+                    >
+                        <ListItemIcon sx={{minWidth: 42, color: "inherit"}}>
+                            <PersonRoundedIcon/>
+                        </ListItemIcon>
+                        <ListItemText
+                            primary="Профиль"
+                            slotProps={{primary: {sx: {fontWeight: 700}}}}
                         />
                     </ListItemButton>
                 </List>

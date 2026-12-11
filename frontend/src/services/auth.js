@@ -10,7 +10,7 @@ export const login = async (email, password) => {
     formData.set("password", password);
 
     const {data: tokenData} = await api.post("/auth/login", formData);
-    const {data: user} = await api.get("/auth/me", {
+    const {data: user} = await api.get("/profile/", {
         headers: {Authorization: `Bearer ${tokenData.access_token}`},
     });
 
