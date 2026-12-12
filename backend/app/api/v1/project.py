@@ -7,7 +7,14 @@ from app.repositories.project import ProjectRepository
 from app.repositories.company import CompanyRepository
 from app.repositories.alternative import AlternativeRepository
 from app.api.dependencies import DatabaseDependency, RequireAuth
-from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse, MatrixUpdate, WeightsUpdate
+from app.schemas.project import (
+    ProjectCreate,
+    ProjectUpdate,
+    ProjectResponse,
+    ProjectCriterionSettingResponse,
+    MatrixUpdate,
+    WeightsUpdate,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -222,6 +229,21 @@ async def get_criterion_weights(project_id: int, db: DatabaseDependency, request
         extra={"user_id": requester_id}        
     )
     return weights
+
+
+@router.get(
+    "/{project_id}/settings",
+    status_code=status.HTTP_200_OK,
+    response_model=List[ProjectCriterionSettingResponse],
+)
+async def get_project_settings(project_id: int, db: DatabaseDependency, requester_id: RequireAuth):
+    project_repo = ProjectRepository(db)
+    if not await project_repo.get_by_id(project_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Проекта не существует",
+        )
+    return await project_repo.get_criterion_settings(project_id)
 
 
 @router.get("/{project_id}/matrix")

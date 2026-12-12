@@ -18,7 +18,7 @@ import {
 import ChecklistRoundedIcon from "@mui/icons-material/ChecklistRounded";
 import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
-import {Link as RouterLink, useParams} from "react-router-dom";
+import {Link as RouterLink, useLocation, useParams} from "react-router-dom";
 import AppShell from "../components/AppShell.jsx";
 import {useAuth} from "../contexts/useAuth.js";
 import {getProject, getProjectApiErrorMessage} from "../services/projects.js";
@@ -43,6 +43,7 @@ const stages = [
 
 const ProjectWorkspacePage = () => {
     const {projectId} = useParams();
+    const location = useLocation();
     const {token} = useAuth();
     const [project, setProject] = useState(null);
     const [error, setError] = useState("");
@@ -100,10 +101,15 @@ const ProjectWorkspacePage = () => {
                             </Typography>
                         </Paper>
                         <Box>
+                            {location.state?.criteriaSaved && (
+                                <Alert severity="success" sx={{mb: 2}}>
+                                    Настройки критериев сохранены. Страница ввода оценок будет добавлена следующим этапом.
+                                </Alert>
+                            )}
                             <Typography variant="h5" fontWeight={800} sx={{mb: 3}}>
                                 Этапы анализа
                             </Typography>
-                            <Stepper activeStep={0} alternativeLabel sx={{mb: 3}}>
+                            <Stepper activeStep={location.search.includes("stage=evaluations") ? 1 : 0} alternativeLabel sx={{mb: 3}}>
                                 {stages.map((stage) => (
                                     <Step key={stage.title}>
                                         <StepLabel>{stage.title}</StepLabel>
@@ -125,9 +131,20 @@ const ProjectWorkspacePage = () => {
                                             <Typography color="text.secondary" sx={{mt: 2, minHeight: 48}}>
                                                 {stage.description}
                                             </Typography>
-                                            <Button disabled sx={{mt: 1.5, textTransform: "none"}}>
-                                                Раздел будет доступен позже
-                                            </Button>
+                                            {index === 0 ? (
+                                                <Button
+                                                    component={RouterLink}
+                                                    to={`/projects/${project.id}/settings`}
+                                                    variant="contained"
+                                                    sx={{mt: 1.5, textTransform: "none"}}
+                                                >
+                                                    Настроить критерии
+                                                </Button>
+                                            ) : (
+                                                <Button disabled sx={{mt: 1.5, textTransform: "none"}}>
+                                                    Раздел будет доступен позже
+                                                </Button>
+                                            )}
                                         </CardContent>
                                     </Card>
                                 ))}

@@ -14,6 +14,7 @@ class TestProjectEndpoints:
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert len(data) == 3
+        assert data[0]["created_at"]
 
     async def test_get_projects_company_not_found(self, client):
         response = await client.get("/projects/company/9999")
@@ -25,6 +26,7 @@ class TestProjectEndpoints:
         response = await client.get(f"/projects/{project.id}") 
         
         assert response.status_code == status.HTTP_200_OK
+        assert response.json()["created_at"]
 
     async def test_get_project_not_found(self, client):
         response = await client.get("/projects/9999")
@@ -173,3 +175,18 @@ class TestProjectEndpoints:
         
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert response.json()["detail"] == "Проекта не существует"
+
+    async def test_get_project_settings(self, client, project, criterions, project_criterion_evaluations):
+        response = await client.get(f"/projects/{project.id}/settings")
+
+        assert response.status_code == status.HTTP_200_OK
+        data = response.json()
+        assert len(data) == len(criterions)
+        assert data[0]["criterion_id"] == criterions[0].id
+        assert data[0]["weight_id"] is not None
+        assert data[0]["criterion_type"] in {"cost", "benefit"}
+
+    async def test_get_project_settings_not_found(self, client):
+        response = await client.get("/projects/9999/settings")
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND

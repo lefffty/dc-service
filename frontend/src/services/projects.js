@@ -37,3 +37,22 @@ export const getProjectApiErrorMessage = (error) => {
     }
     return "Не удалось выполнить запрос. Попробуйте ещё раз.";
 };
+
+export const getProjectSettings = async (projectId, token) => {
+    const {data} = await api.get(`/projects/${projectId}/settings`, authConfig(token));
+    return data;
+};
+
+export const getWeightOptions = async (token) => {
+    const {data} = await api.get("/evaluations/", authConfig(token));
+    return data;
+};
+
+export const updateProjectSettings = async (projectId, items, token) => {
+    const {data} = await api.put(
+        `/projects/${projectId}/weights`,
+        {items},
+        authConfig(token),
+    );
+    return data;
+};

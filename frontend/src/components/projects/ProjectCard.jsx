@@ -9,7 +9,19 @@ import {
 } from "@mui/material";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import FolderOpenRoundedIcon from "@mui/icons-material/FolderOpenRounded";
+import CalendarTodayRoundedIcon from "@mui/icons-material/CalendarTodayRounded";
 import {Link as RouterLink} from "react-router-dom";
+
+const formatDate = (date) => {
+    if (!date) {
+        return "Дата не указана";
+    }
+    return new Intl.DateTimeFormat("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    }).format(new Date(date));
+};
 
 const ProjectCard = ({project, onDelete}) => (
     <Card
@@ -44,6 +56,12 @@ const ProjectCard = ({project, onDelete}) => (
             <Typography variant="body2" color="text.secondary" sx={{mt: 1}}>
                 Планирование расположения распределительного центра
             </Typography>
+            <Stack direction="row" spacing={.75} sx={{alignItems: "center", mt: 2, color: "#7a8298"}}>
+                <CalendarTodayRoundedIcon sx={{fontSize: 15}}/>
+                <Typography variant="caption">
+                    Создан {formatDate(project.created_at)}
+                </Typography>
+            </Stack>
         </CardContent>
         <CardActions sx={{px: 2.5, pb: 2.5, pt: 0, justifyContent: "space-between"}}>
             <Button

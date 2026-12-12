@@ -1,17 +1,23 @@
+from datetime import datetime
 from typing import Optional, List
 
 from pydantic import BaseModel, Field
+
+from app.models.criterion import CriterionType
 
 
 class ProjectResponse(BaseModel):
     id: int     = Field(description="Идентификатор проекта")
     name: str   = Field(description="Название проекта")
+    created_at: datetime = Field(description="Дата создания проекта")
 
     model_config = {
+        "from_attributes": True,
         "json_schema_extra": {
             "example": {
                 "id": 1,
                 "name": "Название проекта",
+                "created_at": "2026-01-01T10:00:00",
             }
         }
     }
@@ -88,12 +94,17 @@ class MatrixUpdate(BaseModel):
 class WeightItem(BaseModel):
     criterion_id: int   = Field(description="Идентификатор критеря")
     weight_id: int      = Field(description="Идентификатор веса")
+    criterion_type: Optional[CriterionType] = Field(
+        default=None,
+        description="Тип критерия в рамках проекта",
+    )
 
     model_config = {
         "json_schema_extra": {
             "example": {
                 "criterion_id": 1,
                 "weight_id": 1,
+                "criterion_type": CriterionType.COST.value,
             }
         }
     }
@@ -114,3 +125,12 @@ class WeightsUpdate(BaseModel):
             }
         }
     }
+
+
+class ProjectCriterionSettingResponse(BaseModel):
+    criterion_id: int
+    name: str
+    description: Optional[str] = None
+    criterion_type: CriterionType
+    weight_id: Optional[int] = None
+    weight_name: Optional[str] = None

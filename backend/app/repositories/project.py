@@ -1,8 +1,7 @@
 from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, update, delete
-from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy import and_, select, func, update, delete
 
 from app.models import (
     Criterion,
@@ -98,9 +97,39 @@ class ProjectRepository:
                 ProjectCriterionEvaluation.evaluation_id == LinguisticEvaluation.id
             )
             .where(ProjectCriterionEvaluation.project_id == project_id)
+            .order_by(ProjectCriterionEvaluation.criterion_id)
         )
         result = await self._db.execute(stmt)
         return [list(row) for row in result.all()]
+
+    async def get_criterion_settings(self, project_id: int) -> list[dict]:
+        stmt = (
+            select(Criterion, ProjectCriterionEvaluation, LinguisticEvaluation)
+            .outerjoin(
+                ProjectCriterionEvaluation,
+                and_(
+                    ProjectCriterionEvaluation.criterion_id == Criterion.id,
+                    ProjectCriterionEvaluation.project_id == project_id,
+                ),
+            )
+            .outerjoin(
+                LinguisticEvaluation,
+                LinguisticEvaluation.id == ProjectCriterionEvaluation.evaluation_id,
+            )
+            .order_by(Criterion.id)
+        )
+        result = await self._db.execute(stmt)
+        settings = []
+        for criterion, project_setting, evaluation in result.all():
+            settings.append({
+                "criterion_id": criterion.id,
+                "name": criterion.name,
+                "description": criterion.description,
+                "criterion_type": criterion.type,
+                "weight_id": project_setting.evaluation_id if project_setting else None,
+                "weight_name": evaluation.name if evaluation else None,
+            })
+        return settings
 
     async def get_project_alternatives_ids(self, project_id: int) -> List[int]:
         stmt = (
@@ -113,12 +142,25 @@ class ProjectRepository:
 
     async def get_alternative_criterions_types(self, project_id: int) -> List[str]:
         stmt = (
-            select(Criterion.type)
-            .join(AlternativeCriterion.criterion)
-            .where(AlternativeCriterion.project_id == project_id)
-            .ext(
-                distinct_on(AlternativeCriterion.criterion_id)
+            select(
+                func.coalesce(
+                    ProjectCriterionEvaluation.criterion_type,
+                    Criterion.type,
+                ),
+                Criterion.id,
             )
+            .select_from(AlternativeCriterion)
+            .join(Criterion, Criterion.id == AlternativeCriterion.criterion_id)
+            .outerjoin(
+                ProjectCriterionEvaluation,
+                and_(
+                    ProjectCriterionEvaluation.project_id == project_id,
+                    ProjectCriterionEvaluation.criterion_id == Criterion.id,
+                ),
+            )
+            .where(AlternativeCriterion.project_id == project_id)
+            .distinct()
+            .order_by(Criterion.id)
         )
         result = await self._db.execute(stmt)
         return [row[0] for row in result.all()]
@@ -190,6 +232,7 @@ class ProjectRepository:
                 project_id=project_id,
                 criterion_id=item.criterion_id,
                 evaluation_id=item.weight_id,
+                criterion_type=item.criterion_type,
             )
             for item in items
         ]

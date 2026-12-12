@@ -1,7 +1,8 @@
-from sqlalchemy import Column, DateTime, ForeignKey, PrimaryKeyConstraint, func
+from sqlalchemy import Column, DateTime, Enum, ForeignKey, PrimaryKeyConstraint, func
 from sqlalchemy.orm import relationship
 
 from app.models.base import Base
+from app.models.criterion import CriterionType
 
 
 class ProjectCriterionEvaluation(Base):

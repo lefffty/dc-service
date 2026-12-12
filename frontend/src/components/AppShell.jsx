@@ -18,6 +18,7 @@ import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
+import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import {Link as RouterLink, useLocation} from "react-router-dom";
 import {useAuth} from "../contexts/useAuth.js";
 import {useState} from "react";
@@ -98,6 +99,9 @@ const AppShell = ({children}) => {
                     <Button color="inherit" size="small" startIcon={<LocationOnRoundedIcon/>} disabled>
                         Локации
                     </Button>
+                    <Button component={RouterLink} to="/reference-data" color="inherit" size="small" startIcon={<TuneRoundedIcon/>}>
+                        Справочники
+                    </Button>
                     <Button component={RouterLink} to="/profile" color="inherit" size="small" startIcon={<PersonRoundedIcon/>}>
                         Профиль
                     </Button>
@@ -154,6 +158,27 @@ const AppShell = ({children}) => {
                             primary="Справочник локаций"
                             secondary="Скоро"
                             slotProps={{primary: {sx: {fontWeight: 600}}}}
+                        />
+                    </ListItemButton>
+                    <ListItemButton
+                        component={RouterLink}
+                        to="/reference-data"
+                        selected={location.pathname === "/reference-data"}
+                        sx={{
+                            borderRadius: 2,
+                            py: 1.25,
+                            mt: .5,
+                            color: location.pathname === "/reference-data" ? "#5141ca" : "#65718a",
+                            "&.Mui-selected": {backgroundColor: "#eeecff"},
+                            "&.Mui-selected:hover": {backgroundColor: "#e5e2ff"},
+                        }}
+                    >
+                        <ListItemIcon sx={{minWidth: 42, color: "inherit"}}>
+                            <TuneRoundedIcon/>
+                        </ListItemIcon>
+                        <ListItemText
+                            primary="Критерии и оценки"
+                            slotProps={{primary: {sx: {fontWeight: 700}}}}
                         />
                     </ListItemButton>
                     <ListItemButton
