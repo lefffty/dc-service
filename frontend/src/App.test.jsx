@@ -183,7 +183,7 @@ describe("App routing", () => {
         expect(await screen.findByRole("heading", {name: "РЦ Москва"})).toBeInTheDocument();
         expect(updateProjectSettings).toHaveBeenCalledWith(
             "12",
-            [{criterion_id: 3, weight_id: 7, criterion_type: "cost"}],
+            [{criterion_id: 3, weight_id: 7}],
             "access-token",
         );
     });

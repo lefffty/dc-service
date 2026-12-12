@@ -48,11 +48,7 @@ class TestProjectMatrixAndWeights:
         payload = {
             "items": [
                 {"criterion_id": criterions[0].id, "weight_id": evaluations[0].id},
-                {
-                    "criterion_id": criterions[1].id,
-                    "weight_id": evaluations[1].id,
-                    "criterion_type": "benefit",
-                }
+                {"criterion_id": criterions[1].id, "weight_id": evaluations[1].id},
             ]
         }
         
@@ -69,11 +65,10 @@ class TestProjectMatrixAndWeights:
         assert len(records) == 2
         assert records[0].criterion_id == criterions[0].id
         assert records[0].evaluation_id == evaluations[0].id
-        assert records[1].criterion_type.value == "benefit"
 
         settings_response = await client.get(f"/projects/{project.id}/settings")
         settings = {item["criterion_id"]: item for item in settings_response.json()}
-        assert settings[criterions[1].id]["criterion_type"] == "benefit"
+        assert settings[criterions[1].id]["criterion_type"] == criterions[1].type.value
 
     async def test_update_weights_project_not_found(self, client):
         payload = {"items": []}

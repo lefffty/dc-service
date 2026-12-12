@@ -1,9 +1,5 @@
 import {
-    FormControl,
-    InputLabel,
-    MenuItem,
     Paper,
-    Select,
     Table,
     TableBody,
     TableCell,
@@ -17,28 +13,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CriterionTypeChip from "./CriterionTypeChip.jsx";
 import LinguisticWeightSelect from "./LinguisticWeightSelect.jsx";
 
-const CriterionTypeSelect = ({criterion, onChange}) => {
-    const labelId = `type-label-${criterion.criterion_id}`;
-
-    return (
-        <FormControl size="small" fullWidth>
-            <InputLabel id={labelId}>Тип</InputLabel>
-            <Select
-                labelId={labelId}
-                label="Тип"
-                value={criterion.criterion_type}
-                onChange={(event) => onChange(criterion.criterion_id, event.target.value)}
-                inputProps={{"aria-label": `Тип критерия ${criterion.name}`}}
-                renderValue={(type) => <CriterionTypeChip type={type}/>}
-            >
-                <MenuItem value="cost"><CriterionTypeChip type="cost"/></MenuItem>
-                <MenuItem value="benefit"><CriterionTypeChip type="benefit"/></MenuItem>
-            </Select>
-        </FormControl>
-    );
-};
-
-const CriteriaTable = ({criteria, evaluations, onTypeChange, onWeightChange}) => (
+const CriteriaTable = ({criteria, evaluations, onWeightChange}) => (
     <TableContainer
         component={Paper}
         sx={{borderRadius: 3, border: "1px solid #e6e9f4", boxShadow: "0 8px 26px rgba(44, 58, 112, .06)"}}
@@ -71,7 +46,7 @@ const CriteriaTable = ({criteria, evaluations, onTypeChange, onWeightChange}) =>
                             )}
                         </TableCell>
                         <TableCell>
-                            <CriterionTypeSelect criterion={criterion} onChange={onTypeChange}/>
+                            <CriterionTypeChip type={criterion.criterion_type}/>
                         </TableCell>
                         <TableCell>
                             <LinguisticWeightSelect

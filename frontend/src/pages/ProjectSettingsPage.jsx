@@ -73,14 +73,6 @@ const ProjectSettingsPage = () => {
         };
     }, [projectId, token]);
 
-    const handleTypeChange = (criterionId, criterionType) => {
-        setCriteria((current) => current.map((criterion) => (
-            criterion.criterion_id === criterionId
-                ? {...criterion, criterion_type: criterionType}
-                : criterion
-        )));
-    };
-
     const handleWeightChange = (criterionId, weightId) => {
         setCriteria((current) => current.map((criterion) => (
             criterion.criterion_id === criterionId
@@ -112,7 +104,6 @@ const ProjectSettingsPage = () => {
                 criteria.map((criterion) => ({
                     criterion_id: criterion.criterion_id,
                     weight_id: criterion.weight_id,
-                    criterion_type: criterion.criterion_type,
                 })),
                 token,
             );
@@ -194,7 +185,6 @@ const ProjectSettingsPage = () => {
                         <CriteriaTable
                             criteria={criteria}
                             evaluations={evaluations}
-                            onTypeChange={handleTypeChange}
                             onWeightChange={handleWeightChange}
                         />
                     ) : !error ? (

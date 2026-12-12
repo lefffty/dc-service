@@ -94,17 +94,12 @@ class MatrixUpdate(BaseModel):
 class WeightItem(BaseModel):
     criterion_id: int   = Field(description="Идентификатор критеря")
     weight_id: int      = Field(description="Идентификатор веса")
-    criterion_type: Optional[CriterionType] = Field(
-        default=None,
-        description="Тип критерия в рамках проекта",
-    )
 
     model_config = {
         "json_schema_extra": {
             "example": {
                 "criterion_id": 1,
                 "weight_id": 1,
-                "criterion_type": CriterionType.COST.value,
             }
         }
     }

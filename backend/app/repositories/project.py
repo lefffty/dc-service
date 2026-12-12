@@ -143,21 +143,11 @@ class ProjectRepository:
     async def get_alternative_criterions_types(self, project_id: int) -> List[str]:
         stmt = (
             select(
-                func.coalesce(
-                    ProjectCriterionEvaluation.criterion_type,
-                    Criterion.type,
-                ),
+                Criterion.type,
                 Criterion.id,
             )
             .select_from(AlternativeCriterion)
             .join(Criterion, Criterion.id == AlternativeCriterion.criterion_id)
-            .outerjoin(
-                ProjectCriterionEvaluation,
-                and_(
-                    ProjectCriterionEvaluation.project_id == project_id,
-                    ProjectCriterionEvaluation.criterion_id == Criterion.id,
-                ),
-            )
             .where(AlternativeCriterion.project_id == project_id)
             .distinct()
             .order_by(Criterion.id)
