@@ -56,3 +56,41 @@ export const updateProjectSettings = async (projectId, items, token) => {
     );
     return data;
 };
+
+export const getProjectAlternatives = async (projectId, token) => {
+    const {data} = await api.get(`/projects/${projectId}/alternatives`, authConfig(token));
+    return data;
+};
+
+export const addProjectAlternative = async (projectId, alternativeId, token) => {
+    const {data} = await api.post(
+        `/projects/${projectId}/alternatives/${alternativeId}/add`,
+        null,
+        authConfig(token),
+    );
+    return data;
+};
+
+export const getProjectMatrix = async (projectId, token) => {
+    const {data} = await api.get(`/projects/${projectId}/matrix`, authConfig(token));
+    return data;
+};
+
+export const updateProjectMatrix = async (projectId, items, token) => {
+    const {data} = await api.put(
+        `/projects/${projectId}/matrix`,
+        {items},
+        authConfig(token),
+    );
+    return data;
+};
+
+export const createAlternative = async (alternative, token) => {
+    const {data} = await api.post("/alternatives/", alternative, authConfig(token));
+    return data;
+};
+
+export const calculateProject = async (projectId, token) => {
+    const {data} = await api.post(`/calculation/${projectId}/evaluate`, null, authConfig(token));
+    return data;
+};

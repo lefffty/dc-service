@@ -116,7 +116,7 @@ const ProjectSettingsPage = () => {
                 })),
                 token,
             );
-            navigate(`/projects/${projectId}?stage=evaluations`, {
+            navigate(`/projects/${projectId}/evaluations`, {
                 state: {criteriaSaved: true},
             });
         } catch (requestError) {

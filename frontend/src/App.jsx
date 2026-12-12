@@ -8,6 +8,7 @@ import ProjectWorkspacePage from "./pages/ProjectWorkspacePage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import ProjectSettingsPage from "./pages/ProjectSettingsPage.jsx";
 import ReferenceDataPage from "./pages/ReferenceDataPage.jsx";
+import EvaluationMatrixPage from "./pages/EvaluationMatrixPage.jsx";
 
 const RequireAuth = () => {
   const {user} = useAuth();
@@ -40,6 +41,7 @@ function App() {
               <Route path="/" element={<DashboardPage/>}/>
               <Route path="/projects/:projectId" element={<ProjectWorkspacePage/>}/>
               <Route path="/projects/:projectId/settings" element={<ProjectSettingsPage/>}/>
+              <Route path="/projects/:projectId/evaluations" element={<EvaluationMatrixPage/>}/>
               <Route path="/reference-data" element={<ReferenceDataPage/>}/>
               <Route path="/profile" element={<ProfilePage/>}/>
             </Route>

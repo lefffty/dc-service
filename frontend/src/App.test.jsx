@@ -7,8 +7,12 @@ import {
     getProject,
     getProjectSettings,
     getProjects,
+    getProjectAlternatives,
+    getProjectMatrix,
     getWeightOptions,
+    updateProjectMatrix,
     updateProjectSettings,
+    calculateProject,
 } from "./services/projects.js";
 import {getProfile, updateProfile} from "./services/profile.js";
 import {
@@ -36,9 +40,15 @@ vi.mock("./services/projects.js", () => ({
     getProject: vi.fn(),
     getProjectApiErrorMessage: (error) => error.message,
     getProjects: vi.fn(),
+    getProjectAlternatives: vi.fn(),
+    getProjectMatrix: vi.fn(),
     getProjectSettings: vi.fn(),
     getWeightOptions: vi.fn(),
+    updateProjectMatrix: vi.fn(),
     updateProjectSettings: vi.fn(),
+    calculateProject: vi.fn(),
+    createAlternative: vi.fn(),
+    addProjectAlternative: vi.fn(),
 }));
 
 vi.mock("./services/profile.js", () => ({
@@ -170,7 +180,7 @@ describe("App routing", () => {
         expect(screen.getByText("Высокий")).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", {name: "Сохранить и перейти к оценкам"}));
-        expect(await screen.findByText(/Настройки критериев сохранены/)).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "РЦ Москва"})).toBeInTheDocument();
         expect(updateProjectSettings).toHaveBeenCalledWith(
             "12",
             [{criterion_id: 3, weight_id: 7, criterion_type: "cost"}],
@@ -296,4 +306,75 @@ describe("App routing", () => {
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
         expect(deleteEvaluation).toHaveBeenCalledWith(32, "access-token");
     }, 30_000);
+
+    it("saves the expert matrix and runs Fuzzy TOPSIS", async () => {
+        const project = {id: 44, name: "РЦ Дальний Восток"};
+        const alternative = {
+            id: 8,
+            name: "Площадка Хабаровск",
+            city: "Хабаровск",
+            region: "Хабаровский край",
+        };
+        const criterion = {
+            criterion_id: 5,
+            name: "Близость к трассам",
+            criterion_type: "benefit",
+            weight_id: 2,
+            weight_name: "Высокий",
+        };
+        const evaluation = {
+            id: 12,
+            name: "Отлично",
+            lower_value: 0.7,
+            median_value: 0.8,
+            upper_value: 0.9,
+        };
+        login.mockResolvedValue({
+            token: "access-token",
+            user: {
+                email: "analyst@example.com",
+                first_name: "Анна",
+                company: {id: 4, name: "North Distribution"},
+            },
+        });
+        getProjects.mockResolvedValue([project]);
+        getProject.mockResolvedValue(project);
+        getProjectSettings.mockResolvedValue([criterion]);
+        getWeightOptions.mockResolvedValue([evaluation]);
+        getProjectAlternatives.mockResolvedValue([alternative]);
+        getProjectMatrix.mockResolvedValue([]);
+        updateProjectMatrix.mockResolvedValue({status: "success"});
+        calculateProject.mockResolvedValue([{
+            alternative_id: alternative.id,
+            cc_score: 1,
+            rank: 1,
+            d_minus: 1,
+            d_plus: 0,
+            run_id: 3,
+        }]);
+
+        render(<App/>);
+        fireEvent.change(screen.getByLabelText(/Электронная почта/), {target: {value: "analyst@example.com"}});
+        fireEvent.change(screen.getByLabelText(/Пароль/), {target: {value: "safe-password"}});
+        fireEvent.click(screen.getByRole("button", {name: "Войти"}));
+        fireEvent.click(await screen.findByRole("link", {name: "Открыть проект"}));
+        fireEvent.click(await screen.findByRole("link", {name: "Ввести экспертные оценки"}));
+
+        expect(await screen.findByRole("heading", {name: "Матрица экспертных оценок"})).toBeInTheDocument();
+        const evaluationSelect = screen.getByRole("combobox", {
+            name: "Площадка Хабаровск, Близость к трассам",
+        });
+        fireEvent.mouseDown(evaluationSelect);
+        fireEvent.click(await screen.findByRole("option", {name: "Отлично"}));
+        fireEvent.click(screen.getByRole("button", {name: "Рассчитать Fuzzy TOPSIS"}));
+
+        expect(await screen.findByText("Результаты расчёта")).toBeInTheDocument();
+        expect(await screen.findByText(/Расчёт завершён/)).toBeInTheDocument();
+        expect(updateProjectMatrix).toHaveBeenCalledWith(
+            "44",
+            [{alternative_id: 8, criterion_id: 5, evaluation_id: 12}],
+            "access-token",
+        );
+        expect(calculateProject).toHaveBeenCalledWith("44", "access-token");
+    });
 });

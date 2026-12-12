@@ -140,6 +140,15 @@ const ProjectWorkspacePage = () => {
                                                 >
                                                     Настроить критерии
                                                 </Button>
+                                            ) : index === 1 ? (
+                                                <Button
+                                                    component={RouterLink}
+                                                    to={`/projects/${project.id}/evaluations`}
+                                                    variant="contained"
+                                                    sx={{mt: 1.5, textTransform: "none"}}
+                                                >
+                                                    Ввести экспертные оценки
+                                                </Button>
                                             ) : (
                                                 <Button disabled sx={{mt: 1.5, textTransform: "none"}}>
                                                     Раздел будет доступен позже

@@ -232,7 +232,6 @@ class ProjectRepository:
                 project_id=project_id,
                 criterion_id=item.criterion_id,
                 evaluation_id=item.weight_id,
-                criterion_type=item.criterion_type,
             )
             for item in items
         ]
